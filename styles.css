@@ -1,0 +1,5 @@
+/* The canvas fills its tab; everything inside it is styled by the editor in its own shadow root. */
+.workspace-leaf-content[data-type="devella"] .view-content.devella-view {
+  padding: 0;
+  overflow: hidden;
+}

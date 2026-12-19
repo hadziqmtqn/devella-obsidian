@@ -1,0 +1,10 @@
+{
+  "id": "devella",
+  "name": "Devella",
+  "version": "0.0.0",
+  "minAppVersion": "1.8.0",
+  "description": "An aesthetic notes canvas: handwriting fonts, sticky notes, washi tape, stickers and notebook pages, with an optional pen.",
+  "author": "hadziqmtqn",
+  "authorUrl": "https://github.com/hadziqmtqn",
+  "isDesktopOnly": false
+}
