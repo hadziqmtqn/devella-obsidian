@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newNotebookPath, notebookName } from '../../src/file/new-path';
+import { newFilePath, newNotebookPath, notebookName } from '../../src/file/new-path';
 
 describe('newNotebookPath', () => {
   it('puts Untitled.devella.md in the folder, or at the root', () => {
@@ -20,5 +20,14 @@ describe('notebookName', () => {
   it('drops .devella.md, or .md for other notes', () => {
     expect(notebookName('Trip.devella.md')).toBe('Trip');
     expect(notebookName('Plain.md')).toBe('Plain');
+  });
+});
+
+describe('newFilePath', () => {
+  it('numbers any extension', () => {
+    const taken = new Set(['A/Trip.devella']);
+    expect(newFilePath('A', 'Trip', '.devella', (path) => taken.has(path))).toBe(
+      'A/Trip 1.devella',
+    );
   });
 });

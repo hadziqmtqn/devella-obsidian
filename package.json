@@ -16,7 +16,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@devella/core": "0.1.1"
+    "@devella/core": "0.1.1",
+    "@devella/web": "0.1.1"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",

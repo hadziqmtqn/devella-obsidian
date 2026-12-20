@@ -5,6 +5,7 @@
 import { createEmptyDocument } from '@devella/core';
 import {
   Keymap,
+  Notice,
   type Plugin,
   type TAbstractFile,
   type TFile,
@@ -64,6 +65,24 @@ export function registerCommands(plugin: Plugin, modes: ViewModes): void {
       const action = switcher(leaf, app.workspace.getActiveFile());
       if (!action) return false;
       if (!checking) void action.run();
+      return true;
+    },
+  });
+
+  plugin.addCommand({
+    id: 'export-devella-file',
+    name: t('command.exportArchive'),
+    checkCallback: (checking) => {
+      const view = app.workspace.getActiveViewOfType(DevellaView);
+      if (!view?.hasNotebook) return false;
+      if (!checking) {
+        void view.exportArchive().then(
+          (file) => {
+            if (file) new Notice(t('notice.exported', { path: file.path }));
+          },
+          () => new Notice(t('notice.exportFailed')),
+        );
+      }
       return true;
     },
   });

@@ -5,24 +5,27 @@
 // (`#saved`, a frozen document, so a change is a new object) and its text in a FileSync, which
 // decides what to do when the file changes from outside.
 
-import type { Document, Frozen } from '@devella/core';
+import { ARCHIVE_EXTENSION, type Document, type Frozen, type ImageProcessor } from '@devella/core';
 import { Notice, Platform, Scope, TextFileView, type TFile, type WorkspaceLeaf } from 'obsidian';
+import { vaultImageOptions } from './assets/images';
 import { type MountedCanvas, mountCanvas } from './canvas';
 import { DevellaFileError, parseDevellaMarkdown, writeDevellaMarkdown } from './file/format';
-import { notebookName } from './file/new-path';
+import { newFilePath, notebookName } from './file/new-path';
 import { FileSync } from './file/sync';
 import { t } from './i18n';
 import { canvasClaimsKey, hasFocusWithin } from './keys';
 import { obsidianTheme } from './theme';
 import { VIEW_TYPE } from './view-type';
 
-export interface ViewActions {
+export interface ViewContext {
   /** Shows the file of `leaf` as Markdown (from the panel of a file that can't be read). */
   showMarkdown(leaf: WorkspaceLeaf, file: TFile): void;
+  /** The image worker every Devella tab shares (one per plugin, started on first use). */
+  imageProcessor: ImageProcessor;
 }
 
 export class DevellaView extends TextFileView {
-  readonly #actions: ViewActions;
+  readonly #context: ViewContext;
   readonly #sync = new FileSync();
   #canvas: MountedCanvas | null = null;
   #canvasEl: HTMLElement | null = null;
@@ -32,9 +35,9 @@ export class DevellaView extends TextFileView {
   /** Text from outside that waits for the user to stop typing or dragging. */
   #waiting: string | null = null;
 
-  constructor(leaf: WorkspaceLeaf, actions: ViewActions) {
+  constructor(leaf: WorkspaceLeaf, context: ViewContext) {
     super(leaf);
-    this.#actions = actions;
+    this.#context = context;
     // While the canvas has focus its keys go to it and run no Obsidian hotkey: returning true
     // stops Obsidian looking further without cancelling the key, so the editor still gets it.
     this.scope = new Scope(this.app.scope);
@@ -64,7 +67,14 @@ export class DevellaView extends TextFileView {
     this.#errorEl = this.contentEl.createDiv({ cls: 'devella-error' });
     this.#errorEl.hide();
 
-    const canvas = mountCanvas(this.#canvasEl, { theme: obsidianTheme(this.contentEl.doc) });
+    const doc = this.contentEl.doc;
+    const images = vaultImageOptions(
+      this.app,
+      () => this.file?.path ?? '',
+      doc.defaultView ?? window,
+      this.#context.imageProcessor,
+    );
+    const canvas = mountCanvas(this.#canvasEl, { theme: obsidianTheme(doc), ...images });
     this.#canvas = canvas;
     const { editor } = canvas;
     this.register(
@@ -99,6 +109,27 @@ export class DevellaView extends TextFileView {
     await super.onClose();
     this.#canvas?.destroy();
     this.#canvas = null;
+  }
+
+  /** Whether the canvas shows a notebook (not a file that can't be read). */
+  get hasNotebook(): boolean {
+    return this.#saved !== null;
+  }
+
+  /**
+   * Writes the notebook as a `.devella` file (the portable ZIP: `doc.json` and its pictures, read
+   * from the vault) next to the note, and returns it.
+   */
+  async exportArchive(): Promise<TFile | null> {
+    const editor = this.#canvas?.editor;
+    const file = this.file;
+    if (!editor || !file || this.#saved === null) return null;
+    const blob = await editor.exportArchive();
+    const folder = file.parent?.path ?? '';
+    const path = newFilePath(folder, notebookName(file.name), ARCHIVE_EXTENSION, (candidate) =>
+      Boolean(this.app.vault.getAbstractFileByPath(candidate)),
+    );
+    return this.app.vault.createBinary(path, await blob.arrayBuffer());
   }
 
   getViewData(): string {
@@ -169,7 +200,7 @@ export class DevellaView extends TextFileView {
     errorEl.createEl('p', { text: error.message });
     const button = errorEl.createEl('button', { text: t('view.openAsMarkdown'), cls: 'mod-cta' });
     button.addEventListener('click', () => {
-      if (this.file) this.#actions.showMarkdown(this.leaf, this.file);
+      if (this.file) this.#context.showMarkdown(this.leaf, this.file);
     });
   }
 

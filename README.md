@@ -2,7 +2,7 @@
 
 An aesthetic notes canvas inside your vault: typed handwriting fonts first, freehand pen optional, with sticky notes, washi tape, stickers and notebook pages. This is the Obsidian plugin of [Devella](https://github.com/hadziqmtqn/devella); the editor itself comes from the [`@devella/core`](https://www.npmjs.com/package/@devella/core) package on npm.
 
-> **Status: in development.** The plugin opens and saves notebooks (`.devella.md` files). Images in the vault, embeds and settings follow; see the [M6 milestone](https://github.com/hadziqmtqn/devella-obsidian/milestone/1). It is not in the Community plugins directory yet.
+> **Status: in development.** The plugin opens and saves notebooks (`.devella.md` files). Embeds and settings follow; see the [M6 milestone](https://github.com/hadziqmtqn/devella-obsidian/milestone/1). It is not in the Community plugins directory yet.
 
 ## Develop
 
@@ -68,7 +68,7 @@ On the canvas #idea
 - **Text.** The words of every block (text, sticky notes, to-do lists, tables, shape labels, image captions), page by page in page order, then the blocks on the canvas itself under `# Canvas`. Headings inside blocks sit one level under their page. `[[wikilinks]]` and `#tags` you type on the canvas link and tag the note like any other; a link to a page of the notebook becomes `[[#Page name]]`, and web links become Markdown links. Anything that could change how the rest of the file is read (code fences, `%%`, HTML, `$$`) is escaped.
 - **Data.** The whole notebook as JSON, on one line, in a code block inside an Obsidian comment (`%% … %%`), so it does not show in reading view. **The JSON is the source of truth.** The plugin writes the text part from it on every save and ignores the text part when it opens the file, so editing the text by hand changes nothing. A file whose JSON is broken is reported, never opened as an empty notebook.
 
-Images are never stored inside the file; they will live in the vault's attachment folder. `.devella` (without `.md`) is a different file: the portable ZIP export of the web editor (`doc.json` and `assets/`).
+Images are never stored inside the file; they live in the vault's attachment folder (see below). `.devella` (without `.md`) is a different file: the portable ZIP export of the web editor (`doc.json` and `assets/`).
 
 ## Using notebooks
 
@@ -77,6 +77,8 @@ Images are never stored inside the file; they will live in the vault's attachmen
 - **See the Markdown** with **Open as Markdown** in the tab's menu (⋯) or the file menu, or the command **Switch between the Devella view and Markdown**. The same menu and command switch back. A file that can't be read shows what is wrong and a button to open it as Markdown; the plugin never saves over it.
 - **Saving** is automatic, a moment after each change and when the tab closes. When the file changes outside the tab (sync, a text edit in another tab), the canvas reloads; if the tab has changes it has not saved yet, it keeps them and saves them over the file, and says so.
 - **Keys.** While the canvas has focus its keyboard shortcuts work and do not run Obsidian commands; Ctrl/Cmd keys the canvas does not use (the command palette, the quick switcher, closing a tab) still go to Obsidian.
+- **Images.** Insert them from the toolbar, drop them on the canvas or paste them. They are scaled down to 2,560 px on the longest side and saved as WebP (which drops EXIF data such as a photo's location) in the attachment folder Obsidian's settings choose for the note, named `devella-<id>.webp`, where the id comes from the picture itself. The same picture is saved once. Moving or renaming the note, or moving an image file inside the vault, keeps it showing. SVG files are cleaned (scripts, event handlers and outside links removed) and shown as images. The plugin never deletes image files, so deleting an image on the canvas and undoing it is safe; remove unused files yourself.
+- **`.devella` files.** The command **Save notebook as .devella file** writes the portable ZIP (`doc.json` and the images) next to the note. **Open a .devella file** in the canvas menu replaces the notebook with one, and its images go into the vault.
 - **Theme.** The canvas follows Obsidian's light or dark theme. Paper colours stay as you set them.
 
 ## What the plugin does and does not do

@@ -188,6 +188,9 @@ importers:
       '@devella/core':
         specifier: 0.1.1
         version: 0.1.1
+      '@devella/web':
+        specifier: 0.1.1
+        version: 0.1.1
     devDependencies:
       '@biomejs/biome':
         specifier: ^2.6.11
@@ -287,6 +290,9 @@ packages:
 
   '@devella/core@0.1.1':
     resolution: {integrity: sha512-JyGl6enjNaPoqwa1VsrNZgCNL6ZXEz3yy+98EgDoGdVBnZ9USvA1TrRNy/3A05txOTeNdGir6GaHa9mkbFPJ/Q==}
+
+  '@devella/web@0.1.1':
+    resolution: {integrity: sha512-r6/p1oYvWrhO6HG+XYwYf0DIqfSx3Ndc6XudsCq1B2U8tpMDSmDq6srTfuqsNa329xBozFY9XAJuq6D9PMDauQ==}
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -582,6 +588,9 @@ packages:
   '@types/tern@0.23.9':
     resolution: {integrity: sha512-ypzHFE/wBzh+BlH6rrBgS5I/Z7RD21pGhZ2rltb/+ZrVM1awdZwjx7hE5XfuYgHWk9uvV5HLZN3SloevCAp3Bw==}
 
+  '@types/trusted-types@2.0.7':
+    resolution: {integrity: sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==}
+
   '@typescript/typescript-aix-ppc64@7.1.2':
     resolution: {integrity: sha512-YsNgZa+GznqU44qLeZgixR7cwSCJO9WHuI0bf7CtPV8Z1knfzy5kIU/I+P5b4BLtNNLyz6OAbDHLzCFN+jJLpg==}
     engines: {node: '>=16.20.0'}
@@ -736,6 +745,9 @@ packages:
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
+
+  dompurify@3.5.1:
+    resolution: {integrity: sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==}
 
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
@@ -1075,6 +1087,11 @@ snapshots:
       perfect-freehand: 1.2.3
       rbush: 4.0.1
 
+  '@devella/web@0.1.1':
+    dependencies:
+      '@devella/core': 0.1.1
+      dompurify: 3.5.1
+
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
 
@@ -1239,6 +1256,9 @@ snapshots:
     dependencies:
       '@types/estree': 1.0.11
 
+  '@types/trusted-types@2.0.7':
+    optional: true
+
   '@typescript/typescript-aix-ppc64@7.1.2':
     optional: true
 
@@ -1320,6 +1340,10 @@ snapshots:
   crelt@1.0.7: {}
 
   detect-libc@2.1.2: {}
+
+  dompurify@3.5.1:
+    optionalDependencies:
+      '@types/trusted-types': 2.0.7
 
   es-module-lexer@2.3.2: {}
 
