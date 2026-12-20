@@ -22,7 +22,19 @@ export interface MountedCanvas {
 export function mountCanvas(parent: HTMLElement, options: EditorOptions = {}): MountedCanvas {
   const host = parent.createDiv({ cls: 'devella-host' });
   const shadow = host.attachShadow({ mode: 'open' });
-  shadow.createEl('style', { text: HOST_STYLE });
+  // styles.css does not reach into the shadow root, so its few rules go in as a constructed
+  // style sheet. A sheet belongs to one document, and moving the view to another window (a popout)
+  // drops it, so it is made again in the new window.
+  const adoptStyle = (win: Window) => {
+    const { CSSStyleSheet: WindowSheet } = win as unknown as {
+      CSSStyleSheet: typeof CSSStyleSheet;
+    };
+    const sheet = new WindowSheet();
+    sheet.replaceSync(HOST_STYLE);
+    shadow.adoptedStyleSheets = [sheet];
+  };
+  adoptStyle(host.win);
+  const stopMigrating = host.onWindowMigrated(adoptStyle);
   const root = shadow.createDiv({ cls: 'root' });
 
   const editor = createEditor(root, options);
@@ -30,6 +42,7 @@ export function mountCanvas(parent: HTMLElement, options: EditorOptions = {}): M
     editor,
     host,
     destroy() {
+      stopMigrating();
       editor.destroy();
       host.remove();
     },
