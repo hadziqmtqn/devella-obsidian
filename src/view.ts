@@ -1,17 +1,44 @@
-// The Devella view: a canvas in a workspace tab. In this first version it shows an empty,
-// unsaved canvas; opening `.devella.md` files comes with the file format (#2, #3).
+// The Devella view: a `.devella.md` file shown as a canvas in a workspace tab.
+//
+// Obsidian's TextFileView reads the file into `setViewData` and writes `getViewData` back on
+// `requestSave` (debounced) and when the file closes. The view keeps the document the file holds
+// (`#saved`, a frozen document, so a change is a new object) and its text in a FileSync, which
+// decides what to do when the file changes from outside.
 
-import { ItemView, type WorkspaceLeaf } from 'obsidian';
+import type { Document, Frozen } from '@devella/core';
+import { Notice, Platform, Scope, TextFileView, type TFile, type WorkspaceLeaf } from 'obsidian';
 import { type MountedCanvas, mountCanvas } from './canvas';
+import { DevellaFileError, parseDevellaMarkdown, writeDevellaMarkdown } from './file/format';
+import { notebookName } from './file/new-path';
+import { FileSync } from './file/sync';
 import { t } from './i18n';
+import { canvasClaimsKey, hasFocusWithin } from './keys';
+import { obsidianTheme } from './theme';
+import { VIEW_TYPE } from './view-type';
 
-export const VIEW_TYPE = 'devella';
+export interface ViewActions {
+  /** Shows the file of `leaf` as Markdown (from the panel of a file that can't be read). */
+  showMarkdown(leaf: WorkspaceLeaf, file: TFile): void;
+}
 
-export class DevellaView extends ItemView {
+export class DevellaView extends TextFileView {
+  readonly #actions: ViewActions;
+  readonly #sync = new FileSync();
   #canvas: MountedCanvas | null = null;
+  #canvasEl: HTMLElement | null = null;
+  #errorEl: HTMLElement | null = null;
+  /** The document the file holds, or null when no file is loaded or it can't be read. */
+  #saved: Frozen<Document> | null = null;
+  /** Text from outside that waits for the user to stop typing or dragging. */
+  #waiting: string | null = null;
 
-  constructor(leaf: WorkspaceLeaf) {
+  constructor(leaf: WorkspaceLeaf, actions: ViewActions) {
     super(leaf);
+    this.#actions = actions;
+    // While the canvas has focus its keys go to it and run no Obsidian hotkey: returning true
+    // stops Obsidian looking further without cancelling the key, so the editor still gets it.
+    this.scope = new Scope(this.app.scope);
+    this.scope.register(null, null, (evt) => (this.#ownsKey(evt) ? true : undefined));
   }
 
   getViewType(): string {
@@ -19,21 +46,140 @@ export class DevellaView extends ItemView {
   }
 
   getDisplayText(): string {
-    return t('view.title');
+    return this.file ? notebookName(this.file.name) : t('view.title');
   }
 
   getIcon(): string {
     return 'pen-tool';
   }
 
+  canAcceptExtension(extension: string): boolean {
+    return extension === 'md';
+  }
+
   async onOpen(): Promise<void> {
     this.contentEl.empty();
     this.contentEl.addClass('devella-view');
-    this.#canvas = mountCanvas(this.contentEl);
+    this.#canvasEl = this.contentEl.createDiv({ cls: 'devella-canvas' });
+    this.#errorEl = this.contentEl.createDiv({ cls: 'devella-error' });
+    this.#errorEl.hide();
+
+    const canvas = mountCanvas(this.#canvasEl, { theme: obsidianTheme(this.contentEl.doc) });
+    this.#canvas = canvas;
+    const { editor } = canvas;
+    this.register(
+      editor.on('change', (event) => {
+        // `api` is a load: the file already holds it.
+        if (event.origin !== 'api') this.requestSave();
+      }),
+    );
+    this.register(
+      editor.on('activity', () => {
+        if (this.#waiting !== null && !this.#busy()) this.#incoming(this.#waiting);
+      }),
+    );
+    this.registerEvent(
+      this.app.workspace.on('css-change', () => editor.setTheme(obsidianTheme(this.contentEl.doc))),
+    );
+    // A change from outside: sync, another pane, a text edit. Our own saves come back here too
+    // and are ignored, as their text is the one last written.
+    this.registerEvent(
+      this.app.vault.on('modify', (file) => {
+        if (!this.file || file !== this.file) return;
+        void this.app.vault.read(this.file).then((text) => {
+          if (file === this.file) this.#incoming(text);
+        });
+      }),
+    );
+    // A file loaded before the canvas existed (setViewData had nothing to show it in).
+    if (this.file && this.#sync.text === null) this.#load(this.data, false);
   }
 
   async onClose(): Promise<void> {
+    await super.onClose();
     this.#canvas?.destroy();
     this.#canvas = null;
+  }
+
+  getViewData(): string {
+    const editor = this.#canvas?.editor;
+    if (!editor || this.#saved === null) return this.data;
+    const doc = editor.getDocument();
+    if (doc === this.#saved) return this.data;
+    const text = writeDevellaMarkdown(doc, this.data);
+    this.#saved = doc;
+    this.#sync.wrote(text);
+    return text;
+  }
+
+  setViewData(data: string, clear: boolean): void {
+    if (clear) this.#load(data, false);
+    else this.#incoming(data);
+  }
+
+  clear(): void {
+    this.#saved = null;
+    this.#waiting = null;
+    this.#sync.reset();
+  }
+
+  #incoming(text: string): void {
+    const unsaved = this.#saved !== null && this.#canvas?.editor.getDocument() !== this.#saved;
+    const decision = this.#sync.incoming(text, { unsaved, busy: this.#busy() });
+    this.#waiting = decision === 'later' ? text : null;
+    if (decision === 'reload') this.#load(text, true);
+    if (decision === 'keep') {
+      new Notice(t('view.keptChanges'));
+      this.requestSave();
+    }
+  }
+
+  /** Shows `text`; `keepView` keeps the pan and zoom (a reload of the same file). */
+  #load(text: string, keepView: boolean): void {
+    const editor = this.#canvas?.editor;
+    if (!editor) return;
+    this.#sync.loaded(text);
+    try {
+      const doc = parseDevellaMarkdown(text);
+      const viewport = keepView && this.#saved !== null ? editor.getViewport() : null;
+      editor.load(doc);
+      if (viewport) editor.setViewport({ ...viewport });
+      this.#saved = editor.getDocument();
+      this.#showError(null);
+    } catch (error) {
+      if (!(error instanceof DevellaFileError)) throw error;
+      // Nothing is saved over a file that can't be read: getViewData returns its text as it is.
+      this.#saved = null;
+      this.#showError(error);
+    }
+  }
+
+  #showError(error: DevellaFileError | null): void {
+    const canvasEl = this.#canvasEl;
+    const errorEl = this.#errorEl;
+    if (!canvasEl || !errorEl) return;
+    errorEl.empty();
+    if (!error) {
+      errorEl.hide();
+      canvasEl.show();
+      return;
+    }
+    canvasEl.hide();
+    errorEl.show();
+    errorEl.createEl('p', { text: error.message });
+    const button = errorEl.createEl('button', { text: t('view.openAsMarkdown'), cls: 'mod-cta' });
+    button.addEventListener('click', () => {
+      if (this.file) this.#actions.showMarkdown(this.leaf, this.file);
+    });
+  }
+
+  #busy(): boolean {
+    const activity = this.#canvas?.editor.getActivity();
+    return !!activity && (activity.typing !== null || activity.dragging);
+  }
+
+  #ownsKey(evt: KeyboardEvent): boolean {
+    const host = this.#canvas?.host;
+    return !!host && hasFocusWithin(host) && canvasClaimsKey(evt, Platform.isMacOS);
   }
 }

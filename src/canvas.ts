@@ -13,6 +13,8 @@ const HOST_STYLE = `
 
 export interface MountedCanvas {
   editor: Editor;
+  /** The element that holds the shadow root; focus anywhere in the canvas shows as this. */
+  host: HTMLElement;
   /** Destroys the editor and empties `parent`. */
   destroy(): void;
 }
@@ -32,6 +34,7 @@ export function mountCanvas(parent: HTMLElement, options: EditorOptions = {}): M
   const editor = createEditor(root, options);
   return {
     editor,
+    host,
     destroy() {
       editor.destroy();
       host.remove();

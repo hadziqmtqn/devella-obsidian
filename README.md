@@ -2,7 +2,7 @@
 
 An aesthetic notes canvas inside your vault: typed handwriting fonts first, freehand pen optional, with sticky notes, washi tape, stickers and notebook pages. This is the Obsidian plugin of [Devella](https://github.com/hadziqmtqn/devella); the editor itself comes from the [`@devella/core`](https://www.npmjs.com/package/@devella/core) package on npm.
 
-> **Status: in development.** The plugin opens an empty canvas so far. Notebooks saved as `.devella.md` files, images in the vault, embeds and settings follow; see the [M6 milestone](https://github.com/hadziqmtqn/devella-obsidian/milestone/1). It is not in the Community plugins directory yet.
+> **Status: in development.** The plugin opens and saves notebooks (`.devella.md` files). Images in the vault, embeds and settings follow; see the [M6 milestone](https://github.com/hadziqmtqn/devella-obsidian/milestone/1). It is not in the Community plugins directory yet.
 
 ## Develop
 
@@ -22,7 +22,7 @@ To work on the plugin in a test vault (use a vault you can throw away):
 DEVELLA_VAULT=/path/to/test-vault pnpm dev
 ```
 
-`pnpm dev` rebuilds on every change and copies `main.js`, `manifest.json` and `styles.css` into the vault's `.obsidian/plugins/devella/`. Turn on community plugins in Obsidian, enable **Devella**, then run the command **Devella: Open an empty canvas**. After a rebuild, reload the plugin (or Obsidian) to pick up the new code.
+`pnpm dev` rebuilds on every change and copies `main.js`, `manifest.json` and `styles.css` into the vault's `.obsidian/plugins/devella/`. Turn on community plugins in Obsidian, enable **Devella**, then run the command **Devella: Create new Devella notebook**. After a rebuild, reload the plugin (or Obsidian) to pick up the new code.
 
 ## The `.devella.md` file
 
@@ -69,6 +69,15 @@ On the canvas #idea
 - **Data.** The whole notebook as JSON, on one line, in a code block inside an Obsidian comment (`%% … %%`), so it does not show in reading view. **The JSON is the source of truth.** The plugin writes the text part from it on every save and ignores the text part when it opens the file, so editing the text by hand changes nothing. A file whose JSON is broken is reported, never opened as an empty notebook.
 
 Images are never stored inside the file; they will live in the vault's attachment folder. `.devella` (without `.md`) is a different file: the portable ZIP export of the web editor (`doc.json` and `assets/`).
+
+## Using notebooks
+
+- **Create one** with the pen icon in the ribbon, the command **Create new Devella notebook**, or **Create new Devella notebook** in a folder's menu. It is called `Untitled.devella.md` and goes in the folder you picked (from the ribbon or the command: where new notes go, as set in Obsidian's settings).
+- **Open one** like any note. A note whose frontmatter has `devella-plugin` opens as a canvas; other notes are not touched.
+- **See the Markdown** with **Open as Markdown** in the tab's menu (⋯) or the file menu, or the command **Switch between the Devella view and Markdown**. The same menu and command switch back. A file that can't be read shows what is wrong and a button to open it as Markdown; the plugin never saves over it.
+- **Saving** is automatic, a moment after each change and when the tab closes. When the file changes outside the tab (sync, a text edit in another tab), the canvas reloads; if the tab has changes it has not saved yet, it keeps them and saves them over the file, and says so.
+- **Keys.** While the canvas has focus its keyboard shortcuts work and do not run Obsidian commands; Ctrl/Cmd keys the canvas does not use (the command palette, the quick switcher, closing a tab) still go to Obsidian.
+- **Theme.** The canvas follows Obsidian's light or dark theme. Paper colours stay as you set them.
 
 ## What the plugin does and does not do
 
