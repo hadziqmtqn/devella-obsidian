@@ -2,8 +2,8 @@
 // without breaking other plugins that wrapped the same method after this one: removing it turns
 // the wrapper into a pass-through when it is no longer the outermost one.
 
-// biome-ignore lint/suspicious/noExplicitAny: wraps methods of any signature
-type Method = (this: any, ...args: any[]) => any;
+/** Any method, as the wrapper calls it: what it takes and returns passes through untouched. */
+type Method = (this: unknown, ...args: never[]) => unknown;
 
 /**
  * Replaces `target[name]` with `wrap(original)`. Returns a function that undoes it. Each call
@@ -12,14 +12,15 @@ type Method = (this: any, ...args: any[]) => any;
 export function around<T extends object, K extends keyof T>(
   target: T,
   name: K,
-  wrap: (original: T[K] & Method) => T[K] & Method,
+  wrap: (original: T[K]) => T[K],
 ): () => void {
-  const original = target[name] as T[K] & Method;
+  const original = target[name];
   const replacement = wrap(original);
   let installed = true;
-  const wrapper = function (this: unknown, ...args: unknown[]) {
-    return (installed ? replacement : original).apply(this, args);
-  } as T[K] & Method;
+  const wrapper = function (this: unknown, ...args: never[]): unknown {
+    const method = (installed ? replacement : original) as Method;
+    return method.apply(this, args);
+  } as T[K];
   target[name] = wrapper;
   return () => {
     if (!installed) return;

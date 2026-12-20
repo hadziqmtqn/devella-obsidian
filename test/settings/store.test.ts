@@ -1,4 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
+
+// The plugin runs in a window; Node has none, so the tests use the global object as one.
+vi.stubGlobal('window', globalThis);
+
 import { PluginData } from '../../src/data-file';
 import { VaultPreferences } from '../../src/preferences';
 import { DEFAULT_SETTINGS } from '../../src/settings/settings';

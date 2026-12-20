@@ -35,10 +35,11 @@ export class ViewModes {
    * unload).
    */
   install(): () => void {
-    const modes = this;
+    const retype = (leaf: WorkspaceLeaf, state: ViewState) => this.#retype(leaf, state);
     return around(WorkspaceLeaf.prototype, 'setViewState', (original) => {
-      return function (this: WorkspaceLeaf, state: ViewState, ...rest: unknown[]) {
-        return original.call(this, modes.#retype(this, state), ...rest);
+      return function (this: WorkspaceLeaf, state: ViewState, ...rest: unknown[]): Promise<void> {
+        const call = original as (this: WorkspaceLeaf, ...args: unknown[]) => Promise<void>;
+        return call.call(this, retype(this, state), ...rest);
       };
     });
   }

@@ -24,7 +24,7 @@ export class VaultPreferences implements PreferenceStorage {
   #values = new Map<string, string>();
   /** Keys changed here and not written out yet; they win over a copy that comes from sync. */
   readonly #dirty = new Set<string>();
-  #timer: ReturnType<typeof setTimeout> | null = null;
+  #timer: number | null = null;
   #writing: Promise<void> = Promise.resolve();
 
   constructor(file: DataFile) {
@@ -51,13 +51,13 @@ export class VaultPreferences implements PreferenceStorage {
     if (this.#values.get(key) === value) return;
     this.#values.set(key, value);
     this.#dirty.add(key);
-    if (this.#timer !== null) clearTimeout(this.#timer);
-    this.#timer = setTimeout(() => void this.flush(), SAVE_DELAY_MS);
+    if (this.#timer !== null) window.clearTimeout(this.#timer);
+    this.#timer = window.setTimeout(() => void this.flush(), SAVE_DELAY_MS);
   }
 
   /** Writes waiting changes now (on unload). Resolves when the file is written. */
   flush(): Promise<void> {
-    if (this.#timer !== null) clearTimeout(this.#timer);
+    if (this.#timer !== null) window.clearTimeout(this.#timer);
     this.#timer = null;
     if (this.#dirty.size > 0) {
       const keys = [...this.#dirty];
