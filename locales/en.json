@@ -1,4 +1,10 @@
 {
   "command.openCanvas": "Open an empty canvas",
-  "view.title": "Devella canvas"
+  "view.title": "Devella canvas",
+  "file.canvasHeading": "Canvas",
+  "file.dataHeading": "Devella data",
+  "file.error.notDevella": "This file is not a Devella notebook: its frontmatter has no devella-plugin key.",
+  "file.error.noData": "This Devella notebook has no data block, so it can't be opened.",
+  "file.error.brokenJson": "The data block of this Devella notebook is not valid JSON ({detail}).",
+  "file.error.invalidDocument": "The data of this Devella notebook can't be read ({detail})."
 }

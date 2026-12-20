@@ -16,6 +16,7 @@ TypeScript, esbuild (one CommonJS `main.js`, `obsidian` external), Vitest, Biome
 src/main.ts      entry point: registers the view and commands, nothing else
 src/view.ts      the Devella workspace view
 src/canvas.ts    mounts the editor in its own shadow root
+src/file/        the .devella.md format: frontmatter, searchable text, JSON block (no DOM)
 src/i18n.ts      t('key') from locales/en.json
 scripts/         build helpers (inline-fonts.ts)
 test/            Vitest
