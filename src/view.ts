@@ -5,7 +5,13 @@
 // (`#saved`, a frozen document, so a change is a new object) and its text in a FileSync, which
 // decides what to do when the file changes from outside.
 
-import { ARCHIVE_EXTENSION, type Document, type Frozen, type ImageProcessor } from '@devella/core';
+import {
+  ARCHIVE_EXTENSION,
+  type Document,
+  type Frozen,
+  type ImageProcessor,
+  type PreferenceStorage,
+} from '@devella/core';
 import { Notice, Platform, Scope, TextFileView, type TFile, type WorkspaceLeaf } from 'obsidian';
 import { vaultImageOptions } from './assets/images';
 import { type MountedCanvas, mountCanvas } from './canvas';
@@ -22,6 +28,8 @@ export interface ViewContext {
   showMarkdown(leaf: WorkspaceLeaf, file: TFile): void;
   /** The image worker every Devella tab shares (one per plugin, started on first use). */
   imageProcessor: ImageProcessor;
+  /** Where the editor UI keeps saved stickers and preferences: the vault, shared by every tab. */
+  preferences: PreferenceStorage;
 }
 
 export class DevellaView extends TextFileView {
@@ -74,7 +82,11 @@ export class DevellaView extends TextFileView {
       doc.defaultView ?? window,
       this.#context.imageProcessor,
     );
-    const canvas = mountCanvas(this.#canvasEl, { theme: obsidianTheme(doc), ...images });
+    const canvas = mountCanvas(this.#canvasEl, {
+      theme: obsidianTheme(doc),
+      preferences: this.#context.preferences,
+      ...images,
+    });
     this.#canvas = canvas;
     const { editor } = canvas;
     this.register(
