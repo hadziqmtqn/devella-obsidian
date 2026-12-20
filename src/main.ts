@@ -4,6 +4,7 @@
 import { imageWorker } from '@devella/web';
 import { Plugin } from 'obsidian';
 import { registerCommands } from './commands';
+import { registerEmbeds } from './embed/embeds';
 import { VaultPreferences } from './preferences';
 import { DevellaView } from './view';
 import { ViewModes } from './view-mode';
@@ -35,6 +36,9 @@ export default class DevellaPlugin extends Plugin {
     );
     this.register(modes.install());
     registerCommands(this, modes);
+    registerEmbeds(this, (file, newTab) => {
+      void this.app.workspace.getLeaf(newTab ? 'tab' : false).openFile(file);
+    });
   }
 
   /** The data file changed outside Obsidian (sync from another device). */

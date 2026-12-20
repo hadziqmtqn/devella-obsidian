@@ -15,5 +15,11 @@
   "file.error.notDevella": "This file is not a Devella notebook: its frontmatter has no devella-plugin key.",
   "file.error.noData": "This Devella notebook has no data block, so it can't be opened.",
   "file.error.brokenJson": "The data block of this Devella notebook is not valid JSON ({detail}).",
-  "file.error.invalidDocument": "The data of this Devella notebook can't be read ({detail})."
+  "file.error.invalidDocument": "The data of this Devella notebook can't be read ({detail}).",
+  "embed.alt": "Notebook {name}",
+  "embed.open": "Open notebook",
+  "embed.empty": "This notebook is empty.",
+  "embed.noPage": "This notebook has no page named “{page}”.",
+  "embed.unreadable": "This notebook can't be shown: its data can't be read.",
+  "embed.failed": "This notebook can't be shown right now."
 }

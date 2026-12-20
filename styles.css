@@ -16,3 +16,28 @@
   padding: 0 var(--size-4-4);
   color: var(--text-normal);
 }
+
+/* A notebook embedded in a note shows a picture of its page instead of its Markdown (embed/). */
+.markdown-embed.devella-embed > .markdown-embed-content {
+  display: none;
+}
+
+.devella-embed-preview {
+  cursor: pointer;
+}
+
+.devella-embed-preview .devella-embed-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: var(--radius-s);
+  box-shadow: var(--shadow-s);
+}
+
+.devella-embed-message {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  padding: var(--size-4-2) var(--size-4-4);
+}
