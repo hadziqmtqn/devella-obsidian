@@ -9,6 +9,7 @@ import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { builtinModules } from 'node:module';
 import { join } from 'node:path';
 import esbuild from 'esbuild';
+import { dropCustomElement } from './scripts/drop-custom-element.ts';
 import { inlineFontUrls, moduleDir } from './scripts/inline-fonts.ts';
 
 const watch = process.argv.includes('--watch');
@@ -23,6 +24,16 @@ const fonts: esbuild.Plugin = {
       const { code, fonts } = inlineFontUrls(readFileSync(args.path, 'utf8'), moduleDir(args.path));
       return { contents: code, loader: 'js', warnings: fonts.length ? [] : [{ text: 'no fonts' }] };
     });
+  },
+};
+
+const noCustomElement: esbuild.Plugin = {
+  name: 'devella-no-custom-element',
+  setup(build) {
+    build.onLoad({ filter: /[\\/]@devella[\\/]web[\\/]dist[\\/].*\.js$/ }, (args) => ({
+      contents: dropCustomElement(readFileSync(args.path, 'utf8')),
+      loader: 'js',
+    }));
   },
 };
 
@@ -52,7 +63,7 @@ const context = await esbuild.context({
   sourcemap: watch ? 'inline' : false,
   treeShaking: true,
   logLevel: 'info',
-  plugins: [fonts, copyToVault],
+  plugins: [fonts, noCustomElement, copyToVault],
 });
 
 if (watch) {
