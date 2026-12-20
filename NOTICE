@@ -1,0 +1,20 @@
+Devella for Obsidian
+Copyright (c) 2026 Hadziq
+
+This plugin is released under the MIT License. See the LICENSE file for
+the full license text.
+
+"Devella" and the Devella logo are names of the Devella project.
+Permission to use them (for example, to name a fork or a product) is not
+granted by the license.
+
+Third-party components bundled in main.js
+-----------------------------------------
+
+- @devella/core and @devella/web, MIT License
+  (https://github.com/hadziqmtqn/devella)
+- perfect-freehand, MIT License
+- rbush, MIT License
+- DOMPurify, Apache License 2.0 or Mozilla Public License 2.0
+- Fonts from Google Fonts: Patrick Hand, Caveat, Gochi Hand, Kalam,
+  Playpen Sans, Pacifico; SIL Open Font License 1.1

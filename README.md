@@ -2,27 +2,17 @@
 
 An aesthetic notes canvas inside your vault: typed handwriting fonts first, freehand pen optional, with sticky notes, washi tape, stickers and notebook pages. This is the Obsidian plugin of [Devella](https://github.com/hadziqmtqn/devella); the editor itself comes from the [`@devella/core`](https://www.npmjs.com/package/@devella/core) package on npm.
 
-> **Status: in development.** The plugin opens and saves notebooks (`.devella.md` files). Embeds and settings follow; see the [M6 milestone](https://github.com/hadziqmtqn/devella-obsidian/milestone/1). It is not in the Community plugins directory yet.
+> **Status: beta.** Version 0.1.0 opens and saves notebooks (`.devella.md` files), embeds them in other notes and has a settings tab. It is being tested through BRAT before it goes to Obsidian's Community directory.
 
-## Develop
+## Install
 
-Requirements: Node 22.18 or later and pnpm (the version is pinned in `package.json`).
+**With BRAT (beta).** Install the [BRAT](https://obsidian.md/plugins?id=obsidian42-brat) plugin, run its command **Add a beta plugin for testing**, and enter `hadziqmtqn/devella-obsidian`. BRAT installs the latest release and keeps it up to date.
 
-```bash
-pnpm install
-pnpm build        # main.js next to manifest.json and styles.css
-pnpm test         # Vitest
-pnpm typecheck
-pnpm lint
-```
+**From the Community directory.** Once the plugin is listed: Settings → Community plugins → Browse, search for **Devella**, install and enable it.
 
-To work on the plugin in a test vault (use a vault you can throw away):
+**By hand.** Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/hadziqmtqn/devella-obsidian/releases/latest) into `<your vault>/.obsidian/plugins/devella/`, then enable **Devella** in Settings → Community plugins.
 
-```bash
-DEVELLA_VAULT=/path/to/test-vault pnpm dev
-```
-
-`pnpm dev` rebuilds on every change and copies `main.js`, `manifest.json` and `styles.css` into the vault's `.obsidian/plugins/devella/`. Turn on community plugins in Obsidian, enable **Devella**, then run the command **Devella: Create new Devella notebook**. After a rebuild, reload the plugin (or Obsidian) to pick up the new code.
+Devella needs Obsidian 1.8 or later. It works on desktop; mobile has not been tested yet.
 
 ## The `.devella.md` file
 
@@ -90,6 +80,30 @@ Images are never stored inside the file; they live in the vault's attachment fol
 - **No network.** The plugin makes no network requests. The handwriting fonts are bundled inside `main.js`.
 - **No telemetry.** The plugin collects nothing.
 
+## Develop
+
+Requirements: Node 22.18 or later and pnpm (the version is pinned in `package.json`).
+
+```bash
+pnpm install
+pnpm build        # main.js next to manifest.json and styles.css
+pnpm test         # Vitest
+pnpm typecheck
+pnpm lint
+```
+
+To work on the plugin in a test vault (use a vault you can throw away):
+
+```bash
+DEVELLA_VAULT=/path/to/test-vault pnpm dev
+```
+
+`pnpm dev` rebuilds on every change and copies `main.js`, `manifest.json` and `styles.css` into the vault's `.obsidian/plugins/devella/`. Turn on community plugins in Obsidian, enable **Devella**, then run the command **Devella: Create new Devella notebook**. After a rebuild, reload the plugin (or Obsidian) to pick up the new code.
+
+## Release
+
+Push a tag equal to the version in `manifest.json`, with no `v` (for example `0.1.0`), after adding that version to `versions.json`. The release workflow checks that the tag, `manifest.json` and `versions.json` agree, runs the checks and the build, and publishes a GitHub Release with `main.js`, `manifest.json` and `styles.css`. A tag that does not match fails before anything is published.
+
 ## License
 
-MIT, see [LICENSE](LICENSE). The bundled fonts (Patrick Hand, Caveat, Gochi Hand, Kalam, Playpen Sans, Pacifico) are under the SIL Open Font License 1.1 and come with `@devella/core`.
+MIT, see [LICENSE](LICENSE). Third-party code and fonts bundled in `main.js` keep their own licenses; see [NOTICE](NOTICE). The bundled fonts (Patrick Hand, Caveat, Gochi Hand, Kalam, Playpen Sans, Pacifico) are under the SIL Open Font License 1.1 and come with `@devella/core`.
