@@ -2,17 +2,29 @@
 
 An aesthetic notes canvas inside your vault: typed handwriting fonts first, freehand pen optional, with sticky notes, washi tape, stickers and notebook pages. This is the Obsidian plugin of [Devella](https://github.com/hadziqmtqn/devella); the editor itself comes from the [`@devella/core`](https://www.npmjs.com/package/@devella/core) package on npm.
 
-> **Status: beta.** Version 0.1.0 opens and saves notebooks (`.devella.md` files), embeds them in other notes and has a settings tab. It is being tested through BRAT before it goes to Obsidian's Community directory.
+![A two-page Devella notebook open in Obsidian: a weekly plan with a sticky note, a to-do list, a timetable and the six handwriting fonts, next to biology notes with a labelled diagram, a table and sticky notes](https://raw.githubusercontent.com/hadziqmtqn/devella-obsidian/main/docs/showcase.jpg)
+
+> **Status: beta.** Version 0.1.2 is in Obsidian's [Community directory](https://community.obsidian.md/plugins/devella). Notebooks open and save as `.devella.md` files, embed in other notes, and have a settings tab.
+
+## What you can do
+
+- **Write in handwriting fonts.** Six are bundled: Patrick Hand, Caveat, Gochi Hand, Kalam, Playpen Sans and Pacifico. Text can have headings, bold, underline, highlights, lists and checklists.
+- **Plan with blocks.** Sticky notes in soft colors, to-do lists with a progress bar, and tables with a colored header row.
+- **Draw diagrams.** Rectangles, ellipses, diamonds and stars with hand-drawn outlines and fills, plus arrows and lines that stay attached to blocks and carry a label. A line can attach to a single table row.
+- **Decorate.** Washi tape, stickers, the highlighter and a freehand pen.
+- **Use real paper.** Pages in A4, A5, Letter and other sizes, with blank, lined, grid, dotted, Cornell, daily or weekly paper.
+
+The notebook in the picture is in this repository: download [`docs/Study journal.devella.md`](docs/Study%20journal.devella.md) into your vault to open it.
 
 ## Install
 
-**With BRAT (beta).** Install the [BRAT](https://obsidian.md/plugins?id=obsidian42-brat) plugin, run its command **Add a beta plugin for testing**, and enter `hadziqmtqn/devella-obsidian`. BRAT installs the latest release and keeps it up to date.
+**From the Community directory.** In Obsidian, open Settings → Community plugins → Browse, search for **Devella**, then install and enable it. You can also start from the plugin's [directory page](https://community.obsidian.md/plugins/devella).
 
-**From the Community directory.** Once the plugin is listed: Settings → Community plugins → Browse, search for **Devella**, install and enable it.
+**With BRAT (beta).** Install the [BRAT](https://obsidian.md/plugins?id=obsidian42-brat) plugin, run its command **Add a beta plugin for testing**, and enter `hadziqmtqn/devella-obsidian`. BRAT installs the latest release and keeps it up to date.
 
 **By hand.** Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/hadziqmtqn/devella-obsidian/releases/latest) into `<your vault>/.obsidian/plugins/devella/`, then enable **Devella** in Settings → Community plugins.
 
-Devella needs Obsidian 1.13 or later (older versions get 0.1.0). It works on desktop; mobile has not been tested yet.
+Devella needs Obsidian 1.13 or later (older versions get 0.1.0). It is tested on desktop (macOS and Windows); mobile has not been tested yet.
 
 ## The `.devella.md` file
 
