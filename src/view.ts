@@ -20,7 +20,8 @@ import { newFilePath, notebookName } from './file/new-path';
 import { FileSync } from './file/sync';
 import { t } from './i18n';
 import { canvasClaimsKey, hasFocusWithin } from './keys';
-import { obsidianTheme } from './theme';
+import { followSettings, mountTheme } from './settings/canvas';
+import type { SettingsStore } from './settings/store';
 import { VIEW_TYPE } from './view-type';
 
 export interface ViewContext {
@@ -30,6 +31,8 @@ export interface ViewContext {
   imageProcessor: ImageProcessor;
   /** Where the editor UI keeps saved stickers and preferences: the vault, shared by every tab. */
   preferences: PreferenceStorage;
+  /** The plugin's settings (theme, font of new text). */
+  settings: SettingsStore;
 }
 
 export class DevellaView extends TextFileView {
@@ -83,7 +86,7 @@ export class DevellaView extends TextFileView {
       this.#context.imageProcessor,
     );
     const canvas = mountCanvas(this.#canvasEl, {
-      theme: obsidianTheme(doc),
+      theme: mountTheme(this.#context.settings.value, doc),
       preferences: this.#context.preferences,
       ...images,
     });
@@ -100,8 +103,13 @@ export class DevellaView extends TextFileView {
         if (this.#waiting !== null && !this.#busy()) this.#incoming(this.#waiting);
       }),
     );
-    this.registerEvent(
-      this.app.workspace.on('css-change', () => editor.setTheme(obsidianTheme(this.contentEl.doc))),
+    followSettings(
+      this,
+      this.app,
+      editor,
+      this.#context.settings,
+      this.#context.preferences,
+      () => this.contentEl.doc,
     );
     // A change from outside: sync, another pane, a text edit. Our own saves come back here too
     // and are ignored, as their text is the one last written.
@@ -126,6 +134,13 @@ export class DevellaView extends TextFileView {
   /** Whether the canvas shows a notebook (not a file that can't be read). */
   get hasNotebook(): boolean {
     return this.#saved !== null;
+  }
+
+  /** Pans and zooms so the first page fills the tab (a notebook just made). */
+  showFirstPage(): void {
+    const editor = this.#canvas?.editor;
+    const first = editor?.getDocument().sheets[0];
+    if (editor && first) editor.zoomToSheet(first.id);
   }
 
   /**

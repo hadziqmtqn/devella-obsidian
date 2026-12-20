@@ -2,7 +2,6 @@
 // notebook's tab between the Devella view and Markdown. No default hotkeys, and no command id
 // repeats the plugin id (Obsidian's guidelines).
 
-import { createEmptyDocument } from '@devella/core';
 import {
   Keymap,
   Notice,
@@ -15,10 +14,12 @@ import {
 import { writeDevellaMarkdown } from './file/format';
 import { newNotebookPath, notebookName } from './file/new-path';
 import { t } from './i18n';
+import { newNotebookDocument } from './settings/settings';
+import type { SettingsStore } from './settings/store';
 import { DevellaView } from './view';
 import { isDevellaFile, type ViewModes } from './view-mode';
 
-export function registerCommands(plugin: Plugin, modes: ViewModes): void {
+export function registerCommands(plugin: Plugin, modes: ViewModes, settings: SettingsStore): void {
   const { app } = plugin;
 
   /** Creates a notebook in `folder` and opens it, in a new tab when `newTab`. */
@@ -27,22 +28,39 @@ export function registerCommands(plugin: Plugin, modes: ViewModes): void {
       Boolean(app.vault.getAbstractFileByPath(candidate)),
     );
     const name = notebookName(path.slice(path.lastIndexOf('/') + 1));
-    const file = await app.vault.create(path, writeDevellaMarkdown(createEmptyDocument(name)));
-    await modes.showDevella(app.workspace.getLeaf(newTab ? 'tab' : false), file);
+    const doc = newNotebookDocument(settings.value, name);
+    const file = await app.vault.create(path, writeDevellaMarkdown(doc));
+    const leaf = app.workspace.getLeaf(newTab ? 'tab' : false);
+    await modes.showDevella(leaf, file);
+    if (leaf.view instanceof DevellaView) leaf.view.showFirstPage();
   };
 
-  /** The folder a new note would go in, as Obsidian's "Default location for new notes" says. */
-  const defaultFolder = (): TFolder =>
-    app.fileManager.getNewFileParent(app.workspace.getActiveFile()?.path ?? '');
+  /**
+   * The settings' folder for new notebooks (made when missing), else the folder a new note would
+   * go in, as Obsidian's "Default location for new notes" says.
+   */
+  const defaultFolder = async (): Promise<TFolder> => {
+    const path = settings.value.folder;
+    if (path) {
+      const found = app.vault.getFolderByPath(path);
+      if (found) return found;
+      try {
+        return await app.vault.createFolder(path);
+      } catch {
+        new Notice(t('notice.folderFailed', { path }));
+      }
+    }
+    return app.fileManager.getNewFileParent(app.workspace.getActiveFile()?.path ?? '');
+  };
 
   plugin.addRibbonIcon('pen-tool', t('command.newNotebook'), (evt) => {
-    void create(defaultFolder(), Keymap.isModEvent(evt) !== false);
+    void defaultFolder().then((folder) => create(folder, Keymap.isModEvent(evt) !== false));
   });
 
   plugin.addCommand({
     id: 'new-notebook',
     name: t('command.newNotebook'),
-    callback: () => void create(defaultFolder(), false),
+    callback: () => void defaultFolder().then((folder) => create(folder, false)),
   });
 
   /** The way to switch the notebook shown in `leaf` to the other view, if it shows one. */
