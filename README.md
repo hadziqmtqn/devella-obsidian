@@ -72,7 +72,7 @@ Images are never stored inside the file; they live in the vault's attachment fol
 
 ## Using notebooks
 
-- **Create one** with the pen icon in the ribbon, the command **Create new Devella notebook**, or **Create new Devella notebook** in a folder's menu. It is called `Untitled.devella.md` and goes in the folder you picked (from the ribbon or the command: where new notes go, as set in Obsidian's settings).
+- **Create one** with the pen icon in the ribbon, the command **Create new Devella notebook**, or **Create new Devella notebook** in a folder's menu. It is called `Untitled.devella.md` and goes in the folder you picked (from the ribbon or the command: the folder set in the plugin's settings, or else where new notes go, as set in Obsidian's settings).
 - **Open one** like any note. A note whose frontmatter has `devella-plugin` opens as a canvas; other notes are not touched.
 - **See the Markdown** with **Open as Markdown** in the tab's menu (⋯) or the file menu, or the command **Switch between the Devella view and Markdown**. The same menu and command switch back. A file that can't be read shows what is wrong and a button to open it as Markdown; the plugin never saves over it.
 - **Saving** is automatic, a moment after each change and when the tab closes. When the file changes outside the tab (sync, a text edit in another tab), the canvas reloads; if the tab has changes it has not saved yet, it keeps them and saves them over the file, and says so.
@@ -81,7 +81,8 @@ Images are never stored inside the file; they live in the vault's attachment fol
 - **Embeds.** `![[Lecture.devella.md]]` in another note shows a picture of the notebook's first page, with the watermark, in Reading view, Live Preview and hover previews; `![[Lecture.devella.md#Week 2]]` shows the page named Week 2. Click the picture to open the notebook (Ctrl/Cmd-click for a new tab). It is drawn again when the notebook is saved. The picture is made from the notebook on your device; nothing is loaded from the internet.
 - **Saved stickers and preferences.** Stickers you keep with "Save as sticker", recent colours and the settings panel's state are stored in the plugin's data file in the vault (`data.json` in the plugin's folder, usually `.obsidian/plugins/devella/`), not in the app's local storage, so they are in your backups, every Devella tab shares them, and they reach your other devices when your sync includes plugin settings.
 - **`.devella` files.** The command **Save notebook as .devella file** writes the portable ZIP (`doc.json` and the images) next to the note. **Open a .devella file** in the canvas menu replaces the notebook with one, and its images go into the vault.
-- **Theme.** The canvas follows Obsidian's light or dark theme. Paper colours stay as you set them.
+- **Theme.** The canvas follows Obsidian's light or dark theme, or, if you choose so in the plugin's settings, the theme picked in the canvas. Paper colors stay as you set them.
+- **Settings.** In Settings → Devella: the folder for new notebooks; the first page a new notebook starts with (no page, or blank, lined, grid, dotted, Cornell, daily or weekly paper, with its size and orientation); the font new text, notes, to-do lists and tables start with; and the theme. They are saved in the plugin's data file and apply to notebooks created or opened afterwards: an open notebook is not changed. There is no setting for the watermark.
 
 ## What the plugin does and does not do
 
