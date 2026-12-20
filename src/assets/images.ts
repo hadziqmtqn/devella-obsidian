@@ -21,6 +21,9 @@ export function vaultImageOptions(
   return {
     assets: vaultAssetStore(app, notePath),
     imageProcessor,
-    svgSanitizer: domPurifySvgSanitizer(view as Window & typeof globalThis),
+    svgSanitizer: domPurifySvgSanitizer(
+      // A browser window has the DOM classes DOMPurify needs; Obsidian's Window type omits them.
+      view as unknown as Parameters<typeof domPurifySvgSanitizer>[0],
+    ),
   };
 }

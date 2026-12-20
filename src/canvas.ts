@@ -20,16 +20,10 @@ export interface MountedCanvas {
 }
 
 export function mountCanvas(parent: HTMLElement, options: EditorOptions = {}): MountedCanvas {
-  const doc = parent.ownerDocument;
-  const host = doc.createElement('div');
-  host.className = 'devella-host';
+  const host = parent.createDiv({ cls: 'devella-host' });
   const shadow = host.attachShadow({ mode: 'open' });
-  const style = doc.createElement('style');
-  style.textContent = HOST_STYLE;
-  const root = doc.createElement('div');
-  root.className = 'root';
-  shadow.append(style, root);
-  parent.append(host);
+  shadow.createEl('style', { text: HOST_STYLE });
+  const root = shadow.createDiv({ cls: 'root' });
 
   const editor = createEditor(root, options);
   return {

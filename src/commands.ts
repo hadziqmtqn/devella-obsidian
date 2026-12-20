@@ -88,7 +88,7 @@ export function registerCommands(plugin: Plugin, modes: ViewModes, settings: Set
   });
 
   plugin.addCommand({
-    id: 'export-devella-file',
+    id: 'export-archive',
     name: t('command.exportArchive'),
     checkCallback: (checking) => {
       const view = app.workspace.getActiveViewOfType(DevellaView);

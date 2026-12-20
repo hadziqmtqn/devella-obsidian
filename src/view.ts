@@ -26,7 +26,7 @@ import { VIEW_TYPE } from './view-type';
 
 export interface ViewContext {
   /** Shows the file of `leaf` as Markdown (from the panel of a file that can't be read). */
-  showMarkdown(leaf: WorkspaceLeaf, file: TFile): void;
+  showMarkdown(leaf: WorkspaceLeaf, file: TFile): Promise<void>;
   /** The image worker every Devella tab shares (one per plugin, started on first use). */
   imageProcessor: ImageProcessor;
   /** Where the editor UI keeps saved stickers and preferences: the vault, shared by every tab. */
@@ -227,7 +227,7 @@ export class DevellaView extends TextFileView {
     errorEl.createEl('p', { text: error.message });
     const button = errorEl.createEl('button', { text: t('view.openAsMarkdown'), cls: 'mod-cta' });
     button.addEventListener('click', () => {
-      if (this.file) this.#context.showMarkdown(this.leaf, this.file);
+      if (this.file) void this.#context.showMarkdown(this.leaf, this.file);
     });
   }
 

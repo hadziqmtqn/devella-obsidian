@@ -12,7 +12,7 @@ An aesthetic notes canvas inside your vault: typed handwriting fonts first, free
 
 **By hand.** Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/hadziqmtqn/devella-obsidian/releases/latest) into `<your vault>/.obsidian/plugins/devella/`, then enable **Devella** in Settings → Community plugins.
 
-Devella needs Obsidian 1.8 or later. It works on desktop; mobile has not been tested yet.
+Devella needs Obsidian 1.13 or later (older versions get 0.1.0). It works on desktop; mobile has not been tested yet.
 
 ## The `.devella.md` file
 

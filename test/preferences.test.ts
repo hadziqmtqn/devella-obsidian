@@ -1,4 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+// The plugin runs in a window; Node has none, so the tests use the global object as one.
+vi.stubGlobal('window', globalThis);
+
 import { type DataFile, SAVE_DELAY_MS, VaultPreferences } from '../src/preferences';
 
 /** An in-memory plugin data file that records each write. */
