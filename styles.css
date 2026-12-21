@@ -4,9 +4,10 @@
   overflow: hidden;
 }
 
+/* On phones the canvas ends above Obsidian's floating navbar (src/mobile/navbar.ts). */
 .devella-view .devella-canvas {
   width: 100%;
-  height: 100%;
+  height: calc(100% - var(--devella-navbar-clear, 0px));
 }
 
 /* Shown in place of the canvas when the file can't be read. */

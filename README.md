@@ -4,7 +4,7 @@ An aesthetic notes canvas inside your vault: typed handwriting fonts first, free
 
 ![A two-page Devella notebook open in Obsidian: a weekly plan with a sticky note, a to-do list, a timetable and the six handwriting fonts, next to biology notes with a labelled diagram, a table and sticky notes](https://raw.githubusercontent.com/hadziqmtqn/devella-obsidian/main/docs/showcase.jpg)
 
-> **Status: beta.** Version 0.1.2 is in Obsidian's [Community directory](https://community.obsidian.md/plugins/devella). Notebooks open and save as `.devella.md` files, embed in other notes, and have a settings tab.
+> **Status: beta.** Version 0.1.3 is in Obsidian's [Community directory](https://community.obsidian.md/plugins/devella). Notebooks open and save as `.devella.md` files, embed in other notes, and have a settings tab.
 
 ## What you can do
 

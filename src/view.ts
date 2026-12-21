@@ -20,6 +20,7 @@ import { newFilePath, notebookName } from './file/new-path';
 import { FileSync } from './file/sync';
 import { t } from './i18n';
 import { canvasClaimsKey, hasFocusWithin } from './keys';
+import { fitMobile } from './mobile';
 import { followSettings, mountTheme } from './settings/canvas';
 import type { SettingsStore } from './settings/store';
 import { VIEW_TYPE } from './view-type';
@@ -91,6 +92,7 @@ export class DevellaView extends TextFileView {
       ...images,
     });
     this.#canvas = canvas;
+    if (Platform.isMobile) this.register(fitMobile(this.contentEl, this.#canvasEl));
     const { editor } = canvas;
     this.register(
       editor.on('change', (event) => {
