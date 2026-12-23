@@ -1,6 +1,6 @@
 // The plugin's settings: what new notebooks start with, the font new text uses, whether the canvas
-// follows Obsidian's theme, and where the Library's icons come from. No Obsidian API, so it is tested on its own. There is no
-// setting for the watermark: the editor does not offer one.
+// follows Obsidian's theme, and where the Library's icons come from. No Obsidian API, so it is
+// tested on its own. There is no setting for the watermark: the editor does not offer one.
 
 import {
   BUNDLED_FONTS,
