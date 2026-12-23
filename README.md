@@ -24,7 +24,7 @@ The notebook in the picture is in this repository: download [`docs/Study journal
 
 **By hand.** Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/hadziqmtqn/devella-obsidian/releases/latest) into `<your vault>/.obsidian/plugins/devella/`, then enable **Devella** in Settings → Community plugins.
 
-Devella needs Obsidian 1.13 or later (older versions get 0.1.0). It is tested on desktop (macOS and Windows); mobile has not been tested yet.
+Devella needs Obsidian 1.13 or later (older versions get 0.1.0). It is tested on desktop (macOS and Windows). On Android the main parts have been tested on one phone; iPhone and iPad have not been tested yet.
 
 ## The `.devella.md` file
 
