@@ -94,6 +94,8 @@ export class DevellaView extends TextFileView {
       theme: mountTheme(this.#context.settings.value, doc),
       preferences: this.#context.preferences,
       iconPacks: this.#context.icons.packs,
+      // Phones have Obsidian's navbar at the bottom too: the zoom bar starts as a tab at the edge.
+      ui: { zoom: Platform.isPhone ? 'collapsed' : true },
       ...images,
     });
     this.#canvas = canvas;
