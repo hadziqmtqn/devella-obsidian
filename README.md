@@ -4,14 +4,14 @@ An aesthetic notes canvas inside your vault: typed handwriting fonts first, free
 
 ![A two-page Devella notebook open in Obsidian: a weekly plan with a sticky note, a to-do list, a timetable and the six handwriting fonts, next to biology notes with a labelled diagram, a table and sticky notes](https://raw.githubusercontent.com/hadziqmtqn/devella-obsidian/main/docs/showcase.jpg)
 
-> **Status: beta.** Version 0.1.3 is in Obsidian's [Community directory](https://community.obsidian.md/plugins/devella). Notebooks open and save as `.devella.md` files, embed in other notes, and have a settings tab.
+> **Status: beta.** Version 0.1.4 is in Obsidian's [Community directory](https://community.obsidian.md/plugins/devella). Notebooks open and save as `.devella.md` files, embed in other notes, and have a settings tab.
 
 ## What you can do
 
 - **Write in handwriting fonts.** Six are bundled: Patrick Hand, Caveat, Gochi Hand, Kalam, Playpen Sans and Pacifico. Text can have headings, bold, underline, highlights, lists and checklists.
 - **Plan with blocks.** Sticky notes in soft colors, to-do lists with a progress bar, and tables with a colored header row.
 - **Draw diagrams.** Rectangles, ellipses, diamonds and stars with hand-drawn outlines and fills, plus arrows and lines that stay attached to blocks and carry a label. A line can attach to a single table row.
-- **Decorate.** Washi tape, stickers, the highlighter and a freehand pen.
+- **Decorate.** Washi tape, stickers, icons from the Library or your own packs, the highlighter and a freehand pen.
 - **Use real paper.** Pages in A4, A5, Letter and other sizes, with blank, lined, grid, dotted, Cornell, daily or weekly paper.
 
 The notebook in the picture is in this repository: download [`docs/Study journal.devella.md`](docs/Study%20journal.devella.md) into your vault to open it.
