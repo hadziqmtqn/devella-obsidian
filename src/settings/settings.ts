@@ -1,5 +1,5 @@
-// The plugin's settings: what new notebooks start with, the font new text uses, and whether the
-// canvas follows Obsidian's theme. No Obsidian API, so it is tested on its own. There is no
+// The plugin's settings: what new notebooks start with, the font new text uses, whether the canvas
+// follows Obsidian's theme, and where the Library's icons come from. No Obsidian API, so it is tested on its own. There is no
 // setting for the watermark: the editor does not offer one.
 
 import {
@@ -45,6 +45,8 @@ export const ORIENTATIONS: readonly Orientation[] = ['portrait', 'landscape'];
 /** `obsidian`: light or dark as Obsidian is. `devella`: the theme picked in the canvas UI. */
 export type ThemeMode = 'obsidian' | 'devella';
 export const THEME_MODES: readonly ThemeMode[] = ['obsidian', 'devella'];
+/** The vault folder for the user's icon packs when the settings name none. */
+export const DEFAULT_ICON_FOLDER = 'Devella icon packs';
 /** The bundled handwriting fonts, by family. */
 export const FONTS: readonly string[] = [...new Set(BUNDLED_FONTS.map((font) => font.name))];
 
@@ -57,6 +59,10 @@ export interface Settings {
   /** Font of new text, notes, to-do lists and tables, when a notebook tab opens. */
   font: string;
   theme: ThemeMode;
+  /** Vault folder for the user's icon packs; empty: `DEFAULT_ICON_FOLDER`. */
+  iconFolder: string;
+  /** Whether the Library offers the Iconify search, the plugin's only use of the network. */
+  onlineIcons: boolean;
 }
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
@@ -66,7 +72,12 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({
   orientation: 'portrait',
   font: DEFAULT_FONT,
   theme: 'obsidian',
+  iconFolder: '',
+  onlineIcons: false,
 });
+
+const folder = (value: unknown): string =>
+  typeof value === 'string' ? normalizeFolder(value) : '';
 
 const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
   allowed.includes(value as T) ? (value as T) : fallback;
@@ -75,13 +86,21 @@ const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback:
 export function readSettings(stored: unknown): Settings {
   const s = isRecord(stored) ? stored : {};
   return {
-    folder: typeof s.folder === 'string' ? normalizeFolder(s.folder) : DEFAULT_SETTINGS.folder,
+    folder: folder(s.folder),
     firstPage: pick(s.firstPage, FIRST_PAGES, DEFAULT_SETTINGS.firstPage),
     paperSize: pick(s.paperSize, PAPER_SIZES, DEFAULT_SETTINGS.paperSize),
     orientation: pick(s.orientation, ORIENTATIONS, DEFAULT_SETTINGS.orientation),
     font: pick(s.font, FONTS, DEFAULT_SETTINGS.font),
     theme: pick(s.theme, THEME_MODES, DEFAULT_SETTINGS.theme),
+    iconFolder: folder(s.iconFolder),
+    // Only a plain `true` turns the network on.
+    onlineIcons: s.onlineIcons === true,
   };
+}
+
+/** The vault folder the user's icon packs are kept in. */
+export function iconPackFolder(settings: Settings): string {
+  return settings.iconFolder || DEFAULT_ICON_FOLDER;
 }
 
 /** A folder as the vault names it: no slashes around it, `''` for the vault's root. */

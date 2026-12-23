@@ -11,7 +11,7 @@ granted by the license.
 Third-party components bundled in main.js
 -----------------------------------------
 
-- @devella/core and @devella/web, MIT License
+- @devella/core, @devella/web and @devella/icons-iconify, MIT License
   (https://github.com/hadziqmtqn/devella)
 - perfect-freehand, MIT License
 - rbush, MIT License

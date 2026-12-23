@@ -6,6 +6,7 @@ import { Plugin } from 'obsidian';
 import { registerCommands } from './commands';
 import { PluginData } from './data-file';
 import { registerEmbeds } from './embed/embeds';
+import { createLibraryIcons } from './icons';
 import { VaultPreferences } from './preferences';
 import { SettingsStore } from './settings/store';
 import { DevellaSettingTab } from './settings/tab';
@@ -37,12 +38,14 @@ export default class DevellaPlugin extends Plugin {
     const modes = new ViewModes(this.app);
     // One image worker for every tab; it starts with the first picture imported.
     const imageProcessor = imageWorker();
+    const icons = createLibraryIcons(this, settings);
     this.registerView(
       VIEW_TYPE,
       (leaf) =>
         new DevellaView(leaf, {
           showMarkdown: (target, file) => modes.showMarkdown(target, file),
           imageProcessor,
+          icons,
           preferences,
           settings,
         }),
