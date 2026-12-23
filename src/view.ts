@@ -19,6 +19,7 @@ import { DevellaFileError, parseDevellaMarkdown, writeDevellaMarkdown } from './
 import { newFilePath, notebookName } from './file/new-path';
 import { FileSync } from './file/sync';
 import { t } from './i18n';
+import type { LibraryIcons } from './icons';
 import { canvasClaimsKey, hasFocusWithin } from './keys';
 import { fitMobile } from './mobile';
 import { followSettings, mountTheme } from './settings/canvas';
@@ -30,6 +31,8 @@ export interface ViewContext {
   showMarkdown(leaf: WorkspaceLeaf, file: TFile): Promise<void>;
   /** The image worker every Devella tab shares (one per plugin, started on first use). */
   imageProcessor: ImageProcessor;
+  /** The Library's icons: Obsidian's Lucide, the packs in the vault, the online search. */
+  icons: LibraryIcons;
   /** Where the editor UI keeps saved stickers and preferences: the vault, shared by every tab. */
   preferences: PreferenceStorage;
   /** The plugin's settings (theme, font of new text). */
@@ -89,6 +92,7 @@ export class DevellaView extends TextFileView {
     const canvas = mountCanvas(this.#canvasEl, {
       theme: mountTheme(this.#context.settings.value, doc),
       preferences: this.#context.preferences,
+      iconPacks: this.#context.icons.packs,
       ...images,
     });
     this.#canvas = canvas;
@@ -105,6 +109,7 @@ export class DevellaView extends TextFileView {
         if (this.#waiting !== null && !this.#busy()) this.#incoming(this.#waiting);
       }),
     );
+    this.#context.icons.connect(this, editor);
     followSettings(
       this,
       this.app,

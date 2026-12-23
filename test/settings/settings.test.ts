@@ -2,9 +2,11 @@ import { loadDocument, paperSize } from '@devella/core';
 import { describe, expect, it } from 'vitest';
 import en from '../../locales/en.json';
 import {
+  DEFAULT_ICON_FOLDER,
   DEFAULT_SETTINGS,
   FIRST_PAGES,
   FONTS,
+  iconPackFolder,
   newNotebookDocument,
   normalizeFolder,
   ORIENTATIONS,
@@ -36,8 +38,20 @@ describe('readSettings', () => {
       orientation: 'landscape',
       font: 'Caveat',
       theme: 'devella',
+      iconFolder: 'Assets/Icons',
+      onlineIcons: true,
     };
     expect(readSettings(settings)).toEqual(settings);
+  });
+
+  it('keeps the online icon search off unless it was turned on', () => {
+    expect(DEFAULT_SETTINGS.onlineIcons).toBe(false);
+    expect(readSettings({ onlineIcons: 'yes' }).onlineIcons).toBe(false);
+  });
+
+  it('has a folder for icon packs when none is set', () => {
+    expect(iconPackFolder(DEFAULT_SETTINGS)).toBe(DEFAULT_ICON_FOLDER);
+    expect(iconPackFolder(readSettings({ iconFolder: '/Assets/Icons/' }))).toBe('Assets/Icons');
   });
 
   it('offers every bundled font, Patrick Hand first and the default', () => {

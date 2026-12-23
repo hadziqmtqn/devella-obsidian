@@ -5,9 +5,9 @@
 import { type App, type Plugin, PluginSettingTab, type SettingDefinitionItem } from 'obsidian';
 import { type MessageKey, t } from '../i18n';
 import {
+  DEFAULT_ICON_FOLDER,
   FIRST_PAGES,
   FONTS,
-  normalizeFolder,
   ORIENTATIONS,
   PAPER_SIZES,
   type Settings,
@@ -34,8 +34,9 @@ export class DevellaSettingTab extends PluginSettingTab {
   }
 
   async setControlValue(key: string, value: unknown): Promise<void> {
-    if (!isKey(key, this.#settings.value) || typeof value !== 'string') return;
-    await this.#settings.update({ [key]: key === 'folder' ? normalizeFolder(value) : value });
+    if (!isKey(key, this.#settings.value)) return;
+    // The store checks the value and writes folders the way the vault names them.
+    await this.#settings.update({ [key]: value });
     // The paper rows show only when a first page is chosen.
     if (key === 'firstPage') this.update();
   }
@@ -106,6 +107,22 @@ export class DevellaSettingTab extends PluginSettingTab {
               key: 'theme',
               options: options(THEME_MODES, (mode) => t(`settings.theme.${mode}` as MessageKey)),
             },
+          },
+        ],
+      },
+      {
+        type: 'group',
+        heading: t('settings.library'),
+        items: [
+          {
+            name: t('settings.iconFolder'),
+            desc: t('settings.iconFolderDesc'),
+            control: { type: 'folder', key: 'iconFolder', placeholder: DEFAULT_ICON_FOLDER },
+          },
+          {
+            name: t('settings.onlineIcons'),
+            desc: t('settings.onlineIconsDesc'),
+            control: { type: 'toggle', key: 'onlineIcons' },
           },
         ],
       },

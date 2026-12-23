@@ -186,11 +186,14 @@ importers:
   .:
     dependencies:
       '@devella/core':
-        specifier: 0.1.2
-        version: 0.1.2
+        specifier: 0.1.3
+        version: 0.1.3
+      '@devella/icons-iconify':
+        specifier: 0.1.3
+        version: 0.1.3
       '@devella/web':
-        specifier: 0.1.2
-        version: 0.1.2
+        specifier: 0.1.3
+        version: 0.1.3
     devDependencies:
       '@biomejs/biome':
         specifier: ^2.6.11
@@ -288,11 +291,14 @@ packages:
   '@codemirror/view@6.43.13':
     resolution: {integrity: sha512-sihaFrUzAsYBQsL9J2t69y8nfMQGwcYmggAZsk+kjPbjYZMyuf2hU8tUNTZ+P+isb6XRr8JE22TZlJxBoVdH1A==}
 
-  '@devella/core@0.1.2':
-    resolution: {integrity: sha512-SposKxmSDfZU0W7LMf9DUmFTmE5XyIHfJCqIkliRmpFRp+DUxXALh24R8FfCNKUisgM6DrnnE91Y9uaOvUIA5w==}
+  '@devella/core@0.1.3':
+    resolution: {integrity: sha512-Mym59srdeiu7fK99zUGGs6Ty8tYAEbRL3fPtEzsJc4NYnY7PXpweiLdAcYYribYMNnL+Isp+IshhzOBx/Sq1Eg==}
 
-  '@devella/web@0.1.2':
-    resolution: {integrity: sha512-+hpr54inRQFY8dYUnUe+qZKnp2B+uUubHSPUuIZYIcIEFsCknXTCbbPcAJMlDaAH9I+K8Yj/Au0JnkpEDZS3pA==}
+  '@devella/icons-iconify@0.1.3':
+    resolution: {integrity: sha512-5uM6ppXrTGZCb6WMlv25pNStXKiA3e4T1GLu/MX5ZjfKVRqyo6LlVLQ5/JewVd3iC8l9KQJ507dihiHIHbP4pw==}
+
+  '@devella/web@0.1.3':
+    resolution: {integrity: sha512-ntTd6wuKreeLe07LeXgRdtxD/R+QaCzbWtwamrGAcGc1wen7qObt0y9V5apYea/XiZpfjcYDfjFdlNngqWhJkg==}
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -1082,14 +1088,18 @@ snapshots:
       style-mod: 4.1.5
       w3c-keyname: 2.2.8
 
-  '@devella/core@0.1.2':
+  '@devella/core@0.1.3':
     dependencies:
       perfect-freehand: 1.2.3
       rbush: 4.0.1
 
-  '@devella/web@0.1.2':
+  '@devella/icons-iconify@0.1.3':
     dependencies:
-      '@devella/core': 0.1.2
+      '@devella/core': 0.1.3
+
+  '@devella/web@0.1.3':
+    dependencies:
+      '@devella/core': 0.1.3
       dompurify: 3.5.1
 
   '@esbuild/aix-ppc64@0.28.2':

@@ -4,6 +4,11 @@
   "command.showMarkdown": "Open as Markdown",
   "command.showDevella": "Open as Devella notebook",
   "command.exportArchive": "Save notebook as .devella file",
+  "command.newIconPack": "Create Devella icon pack",
+  "notice.iconPackMade": "Icon pack “{name}” created. Icons: {count}.",
+  "notice.iconPackSkipped": "Files left out: {count}.",
+  "notice.iconPackEmpty": "No SVG file in “{name}” could be used as an icon.",
+  "notice.iconPackFailed": "The icon pack “{name}” couldn't be created.",
   "notice.exported": "Saved {path}.",
   "notice.exportFailed": "The notebook couldn't be saved as a .devella file.",
   "notebook.untitled": "Untitled",
@@ -56,5 +61,10 @@
   "settings.themeDesc": "Follow Obsidian's light or dark theme, or use the theme picked in the canvas.",
   "settings.theme.obsidian": "Follow Obsidian",
   "settings.theme.devella": "Theme picked in the canvas",
+  "settings.library": "Library",
+  "settings.iconFolder": "Folder for icon packs",
+  "settings.iconFolderDesc": "Where the icon packs you make are kept, one JSON file per pack, so they sync and are backed up with your vault. Packs in another folder are not moved.",
+  "settings.onlineIcons": "Search icons online",
+  "settings.onlineIconsDesc": "Adds Iconify, a search over more than 200,000 open-source icons, to the library. Your searches are sent to api.iconify.design. While this is off, the plugin does not use the network.",
   "notice.folderFailed": "The folder {path} couldn't be created, so the notebook went to the folder for new notes."
 }
