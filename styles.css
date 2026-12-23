@@ -4,10 +4,21 @@
   overflow: hidden;
 }
 
-/* On phones the canvas ends above Obsidian's floating navbar (src/mobile/navbar.ts). */
+/* It runs on under Obsidian's bars; its UI keeps clear of them (src/bars.ts). */
 .devella-view .devella-canvas {
   width: 100%;
-  height: calc(100% - var(--devella-navbar-clear, 0px));
+  height: 100%;
+}
+
+/* As big as the system's safe areas, so that a change in them is a change in size (src/bars.ts). */
+.devella-view .devella-safe-areas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: var(--safe-area-inset-top) var(--safe-area-inset-right) var(--safe-area-inset-bottom)
+    var(--safe-area-inset-left);
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* Shown in place of the canvas when the file can't be read. */

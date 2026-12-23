@@ -16,6 +16,7 @@ TypeScript, esbuild (one CommonJS `main.js`, `obsidian` external), Vitest, Biome
 src/main.ts      entry point: registers the view and commands, nothing else
 src/view.ts      the Devella workspace view
 src/canvas.ts    mounts the editor in its own shadow root
+src/bars.ts      keeps the canvas UI and the watermark clear of Obsidian's bars
 src/icons/       the Library's icons: Lucide from Obsidian, packs in the vault, the online search
 src/file/        the .devella.md format: frontmatter, searchable text, JSON block (no DOM)
 src/i18n.ts      t('key') from locales/en.json

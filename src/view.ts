@@ -14,6 +14,7 @@ import {
 } from '@devella/core';
 import { Notice, Platform, Scope, TextFileView, type TFile, type WorkspaceLeaf } from 'obsidian';
 import { vaultImageOptions } from './assets/images';
+import { keepClearOfBars } from './bars';
 import { type MountedCanvas, mountCanvas } from './canvas';
 import { DevellaFileError, parseDevellaMarkdown, writeDevellaMarkdown } from './file/format';
 import { newFilePath, notebookName } from './file/new-path';
@@ -21,7 +22,7 @@ import { FileSync } from './file/sync';
 import { t } from './i18n';
 import type { LibraryIcons } from './icons';
 import { canvasClaimsKey, hasFocusWithin } from './keys';
-import { fitMobile } from './mobile';
+import { keepTouches } from './mobile/touches';
 import { followSettings, mountTheme } from './settings/canvas';
 import type { SettingsStore } from './settings/store';
 import { VIEW_TYPE } from './view-type';
@@ -96,8 +97,9 @@ export class DevellaView extends TextFileView {
       ...images,
     });
     this.#canvas = canvas;
-    if (Platform.isMobile) this.register(fitMobile(this.contentEl, this.#canvasEl));
+    if (Platform.isMobile) this.register(keepTouches(this.#canvasEl));
     const { editor } = canvas;
+    keepClearOfBars(this, this.app.workspace, this.contentEl, editor);
     this.register(
       editor.on('change', (event) => {
         // `api` is a load: the file already holds it.
