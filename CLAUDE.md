@@ -10,7 +10,7 @@ Tasks are GitHub Issues here, on the same GitHub Project as the editor (Project 
 
 ## Stack
 
-TypeScript, esbuild (one CommonJS `main.js`, `obsidian` external), Vitest, Biome. `esbuild.config.ts` and `scripts/` run directly with Node (type stripping).
+TypeScript, esbuild (one CommonJS `main.js`, `obsidian` external), Vitest, Biome. `esbuild.config.mts` and `scripts/` run directly with Node (type stripping).
 
 ```
 src/main.ts      entry point: registers the view and commands, nothing else

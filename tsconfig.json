@@ -14,5 +14,5 @@
     "noUncheckedIndexedAccess": true,
     "types": ["node"]
   },
-  "include": ["src", "scripts", "test", "esbuild.config.ts", "vitest.config.ts"]
+  "include": ["src", "scripts", "test", "esbuild.config.mts", "vitest.config.ts"]
 }

@@ -8,8 +8,8 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "node esbuild.config.ts --watch",
-    "build": "node esbuild.config.ts",
+    "dev": "node esbuild.config.mts --watch",
+    "build": "node esbuild.config.mts",
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
     "format": "biome check --write .",
