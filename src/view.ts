@@ -1,9 +1,9 @@
 // The Devella view: a `.devella.md` file shown as a canvas in a workspace tab.
 //
 // Obsidian's TextFileView reads the file into `setViewData` and writes `getViewData` back on
-// `requestSave` (debounced) and when the file closes. The view keeps the document the file holds
-// (`#saved`, a frozen document, so a change is a new object) and its text in a FileSync, which
-// decides what to do when the file changes from outside.
+// `requestSave` (debounced) and when the file closes. A FileSync knows which document the file
+// holds (a frozen document, so a change is a new object) and decides what to do when the file
+// changes from outside.
 
 import {
   ARCHIVE_EXTENSION,
@@ -41,13 +41,19 @@ export interface ViewContext {
 }
 
 export class DevellaView extends TextFileView {
+  /**
+   * Obsidian's own mark for a file that is not plain text (its Canvas has it too; not in its type
+   * file). Without it, a change from outside under unsaved work is merged into the file's text
+   * piece by piece, which can break the JSON or move blocks to places nobody put them.
+   */
+  readonly isPlaintext = false;
   readonly #context: ViewContext;
-  readonly #sync = new FileSync();
+  readonly #sync = new FileSync<Frozen<Document>>();
   #canvas: MountedCanvas | null = null;
   #canvasEl: HTMLElement | null = null;
   #errorEl: HTMLElement | null = null;
-  /** The document the file holds, or null when no file is loaded or it can't be read. */
-  #saved: Frozen<Document> | null = null;
+  /** Whether the canvas shows the file's notebook: not when none is loaded or it can't be read. */
+  #readable = false;
   /** Text from outside that waits for the user to stop typing or dragging. */
   #waiting: string | null = null;
 
@@ -132,6 +138,14 @@ export class DevellaView extends TextFileView {
         });
       }),
     );
+    // Quitting is a last save too, and Obsidian's own misses what was typed just before it.
+    this.registerEvent(
+      this.app.workspace.on('quit', (tasks) => {
+        canvas.endTyping();
+        // Obsidian reports a failed save itself; waiting for one would keep it from closing.
+        if (this.#unsaved()) tasks.addPromise(this.save().catch(() => {}));
+      }),
+    );
     // A file loaded before the canvas existed (setViewData had nothing to show it in).
     if (this.file && this.#sync.text === null) this.#load(this.data, false);
   }
@@ -142,9 +156,19 @@ export class DevellaView extends TextFileView {
     this.#canvas = null;
   }
 
+  /** The view leaves `file`: another one opens in this tab, or the tab closes. */
+  async onUnloadFile(file: TFile): Promise<void> {
+    // Before the last save, which would otherwise write a text box nobody typed in.
+    this.#canvas?.endTyping();
+    await super.onUnloadFile(file);
+    // The old notebook stays on screen until the next file is read, which can take seconds
+    // (a file still in the cloud). From here on it must not be saved: that would be over the next.
+    this.clear();
+  }
+
   /** Whether the canvas shows a notebook (not a file that can't be read). */
   get hasNotebook(): boolean {
-    return this.#saved !== null;
+    return this.#readable;
   }
 
   /** Pans and zooms so the first page fills the tab (a notebook just made). */
@@ -161,7 +185,7 @@ export class DevellaView extends TextFileView {
   async exportArchive(): Promise<TFile | null> {
     const editor = this.#canvas?.editor;
     const file = this.file;
-    if (!editor || !file || this.#saved === null) return null;
+    if (!editor || !file || !this.#readable) return null;
     const blob = await editor.exportArchive();
     const folder = file.parent?.path ?? '';
     const path = newFilePath(folder, notebookName(file.name), ARCHIVE_EXTENSION, (candidate) =>
@@ -170,15 +194,19 @@ export class DevellaView extends TextFileView {
     return this.app.vault.createBinary(path, await blob.arrayBuffer());
   }
 
+  /** The file's text for what is on the canvas. Not only a save asks for it, so it marks nothing. */
   getViewData(): string {
-    const editor = this.#canvas?.editor;
-    if (!editor || this.#saved === null) return this.data;
-    const doc = editor.getDocument();
-    if (doc === this.#saved) return this.data;
+    const doc = this.#unsaved();
+    if (!doc) return this.data;
     const text = writeDevellaMarkdown(doc, this.data);
-    this.#saved = doc;
-    this.#sync.wrote(text);
+    this.#sync.made(text, doc);
     return text;
+  }
+
+  async save(clear?: boolean): Promise<void> {
+    await super.save(clear);
+    // Obsidian keeps the text it wrote in `data`.
+    this.#sync.wrote(this.data);
   }
 
   setViewData(data: string, clear: boolean): void {
@@ -187,14 +215,20 @@ export class DevellaView extends TextFileView {
   }
 
   clear(): void {
-    this.#saved = null;
+    this.#readable = false;
     this.#waiting = null;
     this.#sync.reset();
   }
 
+  /** The document on the canvas when the file does not hold it yet. */
+  #unsaved(): Frozen<Document> | null {
+    const doc = this.#readable ? this.#canvas?.editor.getDocument() : undefined;
+    return doc && !this.#sync.holds(doc) ? doc : null;
+  }
+
   #incoming(text: string): void {
-    const unsaved = this.#saved !== null && this.#canvas?.editor.getDocument() !== this.#saved;
-    const decision = this.#sync.incoming(text, { unsaved, busy: this.#busy() });
+    const view = { unsaved: this.#unsaved() !== null, busy: this.#busy() };
+    const decision = this.#sync.incoming(text, view);
     this.#waiting = decision === 'later' ? text : null;
     if (decision === 'reload') this.#load(text, true);
     if (decision === 'keep') {
@@ -207,18 +241,19 @@ export class DevellaView extends TextFileView {
   #load(text: string, keepView: boolean): void {
     const editor = this.#canvas?.editor;
     if (!editor) return;
-    this.#sync.loaded(text);
     try {
       const doc = parseDevellaMarkdown(text);
-      const viewport = keepView && this.#saved !== null ? editor.getViewport() : null;
+      const viewport = keepView && this.#readable ? editor.getViewport() : null;
       editor.load(doc);
       if (viewport) editor.setViewport({ ...viewport });
-      this.#saved = editor.getDocument();
+      this.#sync.loaded(text, editor.getDocument());
+      this.#readable = true;
       this.#showError(null);
     } catch (error) {
       if (!(error instanceof DevellaFileError)) throw error;
       // Nothing is saved over a file that can't be read: getViewData returns its text as it is.
-      this.#saved = null;
+      this.#sync.loaded(text, null);
+      this.#readable = false;
       this.#showError(error);
     }
   }
