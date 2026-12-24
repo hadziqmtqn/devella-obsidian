@@ -17,7 +17,8 @@ import { vaultImageOptions } from './assets/images';
 import { keepClearOfBars } from './bars';
 import { type MountedCanvas, mountCanvas } from './canvas';
 import { DevellaFileError, parseDevellaMarkdown, writeDevellaMarkdown } from './file/format';
-import { newFilePath, notebookName } from './file/new-path';
+import { notebookName } from './file/new-path';
+import { saveBeside } from './file/save-beside';
 import { FileSync } from './file/sync';
 import { t } from './i18n';
 import type { LibraryIcons } from './icons';
@@ -52,6 +53,8 @@ export class DevellaView extends TextFileView {
   #canvas: MountedCanvas | null = null;
   #canvasEl: HTMLElement | null = null;
   #errorEl: HTMLElement | null = null;
+  /** The note last shown on the canvas. An export can end after its tab was closed. */
+  #note: TFile | null = null;
   /** Whether the canvas shows the file's notebook: not when none is loaded or it can't be read. */
   #readable = false;
   /** Text from outside that waits for the user to stop typing or dragging. */
@@ -106,6 +109,7 @@ export class DevellaView extends TextFileView {
       iconPacks: this.#context.icons.packs,
       // Phones have Obsidian's navbar at the bottom too: the zoom bar starts as a tab at the edge.
       ui: { zoom: Platform.isPhone ? 'collapsed' : true },
+      fileSaver: (file) => this.#saveFile(file),
       ...images,
     });
     this.#canvas = canvas;
@@ -189,18 +193,14 @@ export class DevellaView extends TextFileView {
 
   /**
    * Writes the notebook as a `.devella` file (the portable ZIP: `doc.json` and its pictures, read
-   * from the vault) next to the note, and returns it.
+   * from the vault) next to the note, and returns its path.
    */
-  async exportArchive(): Promise<TFile | null> {
+  async exportArchive(): Promise<string | null> {
     const editor = this.#canvas?.editor;
     const file = this.file;
     if (!editor || !file || !this.#readable) return null;
     const blob = await editor.exportArchive();
-    const folder = file.parent?.path ?? '';
-    const path = newFilePath(folder, notebookName(file.name), ARCHIVE_EXTENSION, (candidate) =>
-      Boolean(this.app.vault.getAbstractFileByPath(candidate)),
-    );
-    return this.app.vault.createBinary(path, await blob.arrayBuffer());
+    return saveBeside(this.app.vault, file, notebookName(file.name) + ARCHIVE_EXTENSION, blob);
   }
 
   /** The file's text for what is on the canvas. Not only a save asks for it, so it marks nothing. */
@@ -227,6 +227,22 @@ export class DevellaView extends TextFileView {
     this.#readable = false;
     this.#waiting = null;
     this.#sync.reset();
+  }
+
+  /**
+   * Saves a file the canvas UI made (Export, Save as .devella file). The editor's own way is a
+   * download, which Obsidian ignores on Android.
+   */
+  async #saveFile(file: File): Promise<void> {
+    try {
+      if (!this.#note) throw new Error('There is no note to save the file next to.');
+      const path = await saveBeside(this.app.vault, this.#note, file.name, file);
+      new Notice(t('notice.exported', { path }));
+    } catch (error) {
+      // The editor says so on the canvas, which nobody sees when the tab is closed or behind another.
+      if (!this.#canvasEl?.isShown()) new Notice(t('notice.saveFailed', { name: file.name }));
+      throw error;
+    }
   }
 
   /** The document on the canvas when the file does not hold it yet. */
@@ -256,6 +272,7 @@ export class DevellaView extends TextFileView {
       editor.load(doc);
       if (viewport) editor.setViewport({ ...viewport });
       this.#sync.loaded(text, editor.getDocument());
+      this.#note = this.file;
       this.#readable = true;
       this.#showError(null);
     } catch (error) {

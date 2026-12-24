@@ -18,14 +18,22 @@ function events() {
   };
 }
 
-/** An app with these files (path to text). */
+/** An app with these files (path to text), all at the vault's root. */
 export function fakeApp(texts: Record<string, string>) {
-  const files = new Map(
-    Object.keys(texts).map((path) => {
-      const extension = path.split('.').at(-1);
-      return [path, { path, name: path, extension } as unknown as TFile];
-    }),
-  );
+  const files = new Map<string, TFile>();
+  const root = {
+    path: '/',
+    get children() {
+      return [...files.values()];
+    },
+  };
+  const add = (path: string) => {
+    const extension = path.split('.').at(-1);
+    const file = { path, name: path, extension, parent: root } as unknown as TFile;
+    files.set(path, file);
+    return file;
+  };
+  for (const path of Object.keys(texts)) add(path);
   const vault = {
     ...events(),
     getFileByPath: (path: string) => files.get(path) ?? null,
@@ -33,6 +41,11 @@ export function fakeApp(texts: Record<string, string>) {
     modify: async (file: TFile, text: string) => {
       texts[file.path] = text;
       vault.trigger('modify', file);
+    },
+    getRoot: () => root,
+    createBinary: async (path: string, data: ArrayBuffer): Promise<TFile> => {
+      texts[path] = new TextDecoder().decode(data);
+      return add(path);
     },
   };
   return {
@@ -64,6 +77,9 @@ export class Scope {
   register(): void {}
 }
 
+/** Whether the user can see the view: not when its tab is closed or behind another one. */
+export const screen = { on: true };
+
 /** An element with Obsidian's helpers that shows nothing. */
 const element = (): object => ({
   doc: { defaultView: {} },
@@ -74,6 +90,7 @@ const element = (): object => ({
   empty() {},
   hide() {},
   show() {},
+  isShown: () => screen.on,
 });
 
 export abstract class TextFileView {

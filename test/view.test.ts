@@ -1,14 +1,20 @@
+import type { EditorOptions } from '@devella/core';
 import type { TFile, WorkspaceLeaf } from 'obsidian';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../locales/en.json';
 import { parseDevellaMarkdown, writeDevellaMarkdown } from '../src/file/format';
 import { DevellaView, type ViewContext } from '../src/view';
 import { fakeCanvas, wordsOf } from './fake-canvas';
-import { fakeApp, notices } from './fake-obsidian';
+import { fakeApp, notices, screen } from './fake-obsidian';
 import { documentWith, text } from './file/fixtures';
 
 vi.mock('obsidian', () => import('./fake-obsidian'));
-vi.mock('../src/canvas', () => ({ mountCanvas: () => canvas }));
+vi.mock('../src/canvas', () => ({
+  mountCanvas: (_parent: HTMLElement, options: EditorOptions) => {
+    mounted = options;
+    return canvas;
+  },
+}));
 vi.mock('../src/assets/images', () => ({ vaultImageOptions: () => ({}) }));
 vi.mock('../src/bars', () => ({ keepClearOfBars: () => {} }));
 vi.mock('../src/settings/canvas', () => ({ followSettings() {}, mountTheme: () => undefined }));
@@ -22,12 +28,15 @@ const A = 'A.devella.md';
 const B = 'B.devella.md';
 let app: ReturnType<typeof fakeApp>;
 let canvas: ReturnType<typeof fakeCanvas>;
+/** What the view asked of the editor. */
+let mounted: EditorOptions;
 /** `loadFile` is Obsidian's: it opens another file in the view's tab. */
 let view: DevellaView & { loadFile(file: TFile | null): Promise<void> };
 const inFile = (path: string) => wordsOf(parseDevellaMarkdown(app.texts[path] ?? ''));
 
 beforeEach(async () => {
   notices.length = 0;
+  screen.on = true;
   app = fakeApp({ [A]: fileWith('one'), [B]: fileWith('two') });
   canvas = fakeCanvas();
   const context = { settings: {}, icons: { connect() {} } } as unknown as ViewContext;
@@ -160,5 +169,53 @@ describe('a change from outside', () => {
     expect(notices).toEqual([en['view.keptChanges']]);
     await view.save();
     expect(inFile(A)).toEqual(['one', 'mine']);
+  });
+});
+
+describe('saving an export', () => {
+  /** What the editor does with a file its Export button or canvas menu made. */
+  const save = (name: string) => mounted.fileSaver?.(new File(['made'], name));
+  const failToWrite = () => {
+    app.vault.createBinary = () => Promise.reject(new Error('disk full'));
+  };
+
+  it('puts the file next to the note and says where', async () => {
+    await save('a-page-1.png');
+    expect(app.texts['a-page-1.png']).toBe('made');
+    expect(notices).toEqual(['Saved a-page-1.png.']);
+  });
+
+  it('says the name the file really got', async () => {
+    await save('a.devella');
+    await save('a.devella');
+    expect(notices).toEqual(['Saved a.devella.', 'Saved a 1.devella.']);
+  });
+
+  it('leaves it to the editor to say that a file could not be saved', async () => {
+    failToWrite();
+    await expect(save('a.pdf')).rejects.toThrow('disk full');
+    expect(notices).toEqual([]);
+  });
+
+  it('says so itself when the canvas is out of sight', async () => {
+    failToWrite();
+    screen.on = false;
+    await expect(save('a.pdf')).rejects.toThrow('disk full');
+    expect(notices).toEqual(["a.pdf couldn't be saved."]);
+  });
+
+  it('still saves an export that ends after its tab was closed', async () => {
+    await view.onClose();
+    await save('a.pdf');
+    expect(app.texts['a.pdf']).toBe('made');
+    expect(notices).toEqual(['Saved a.pdf.']);
+  });
+});
+
+describe('the command that saves a .devella file', () => {
+  it("names it after the note, with a number when that is taken, and returns the file's path", async () => {
+    expect(await view.exportArchive()).toBe('A.devella');
+    expect(await view.exportArchive()).toBe('A 1.devella');
+    expect(app.texts['A.devella']).toBe('zip');
   });
 });
