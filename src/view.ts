@@ -78,8 +78,12 @@ export class DevellaView extends TextFileView {
     return 'pen-tool';
   }
 
-  canAcceptExtension(extension: string): boolean {
-    return extension === 'md';
+  /**
+   * Accepts nothing, although notebooks are `.md` files: a tab keeps its view for every file the
+   * view accepts, so ordinary notes would open here too. ViewModes brings the notebooks.
+   */
+  canAcceptExtension(): boolean {
+    return false;
   }
 
   async onOpen(): Promise<void> {
@@ -159,11 +163,16 @@ export class DevellaView extends TextFileView {
   /** The view leaves `file`: another one opens in this tab, or the tab closes. */
   async onUnloadFile(file: TFile): Promise<void> {
     // Before the last save, which would otherwise write a text box nobody typed in.
-    this.#canvas?.endTyping();
+    this.endTyping();
     await super.onUnloadFile(file);
     // The old notebook stays on screen until the next file is read, which can take seconds
     // (a file still in the cloud). From here on it must not be saved: that would be over the next.
     this.clear();
+  }
+
+  /** Ends what is being typed, for a view that is about to be replaced. */
+  endTyping(): void {
+    this.#canvas?.endTyping();
   }
 
   /** Whether the canvas shows a notebook (not a file that can't be read). */
