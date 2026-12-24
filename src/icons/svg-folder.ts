@@ -15,7 +15,9 @@ import type { TAbstractFile, TFile, TFolder, Vault } from 'obsidian';
 
 const isFolder = (file: TAbstractFile): file is TFolder => 'children' in file;
 const isSvg = (file: TAbstractFile): file is TFile =>
-  'extension' in file && (file as TFile).extension.toLowerCase() === 'svg';
+  'extension' in file &&
+  typeof file.extension === 'string' &&
+  file.extension.toLowerCase() === 'svg';
 
 /** Whether `folder` or a folder in it has an SVG file (stops at the first). */
 export function hasSvgFiles(folder: TFolder): boolean {

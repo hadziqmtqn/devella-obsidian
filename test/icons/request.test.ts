@@ -40,4 +40,16 @@ describe('fetchWith', () => {
     controller.abort();
     await expect(waiting).rejects.toMatchObject({ name: 'AbortError' });
   });
+
+  it('rejects with the reason, or with an AbortError when that is not an Error', async () => {
+    const { fetch } = requester(() => new Promise(() => {}));
+    const abortedWith = (reason: unknown) => {
+      const controller = new AbortController();
+      const waiting = fetch('https://a.example', { signal: controller.signal });
+      controller.abort(reason);
+      return waiting;
+    };
+    await expect(abortedWith(new TypeError('closed'))).rejects.toThrow('closed');
+    await expect(abortedWith('closed')).rejects.toMatchObject({ name: 'AbortError' });
+  });
 });
