@@ -1,5 +1,7 @@
+import { createDocumentStore, type Document, type Frozen } from '@devella/core';
 import { describe, expect, it } from 'vitest';
 import { FileSync } from '../../src/file/sync';
+import { documentWith, text } from './fixtures';
 
 const idle = { unsaved: false, busy: false };
 const unsaved = { unsaved: true, busy: false };
@@ -28,6 +30,19 @@ describe('FileSync', () => {
     expect(sync.holds(second)).toBe(true);
     expect(sync.text).toBe('b');
     expect(sync.incoming('b', idle)).toBe('ignore');
+  });
+
+  it('can leave one field out of what the file must hold', () => {
+    // The editor's own store: a pan or zoom has to leave the other fields the same objects.
+    const store = createDocumentStore(documentWith([], [text('a', null, 0, 'one')]));
+    const sync = new FileSync<Frozen<Document>>();
+    expect(sync.holds(store.document, 'viewport')).toBe(false);
+    sync.loaded('a', store.document);
+    store.setViewport({ x: 5, y: 5, zoom: 2 });
+    expect(sync.holds(store.document)).toBe(false);
+    expect(sync.holds(store.document, 'viewport')).toBe(true);
+    store.change((draft) => draft.set('title', 'Trip'));
+    expect(sync.holds(store.document, 'viewport')).toBe(false);
   });
 
   it('knows its own save when that comes back before the save is done', () => {

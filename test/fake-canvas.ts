@@ -36,6 +36,8 @@ export function fakeCanvas(onPage: () => boolean = () => true) {
       load(next: Document) {
         endTyping();
         doc = next;
+        // The editor tells of a change once a burst is over, so after the view is done loading.
+        setTimeout(() => changed({ origin: 'api' }));
       },
       getDocument: () => doc,
       getViewport: () => doc.viewport,
@@ -53,6 +55,16 @@ export function fakeCanvas(onPage: () => boolean = () => true) {
     type: (words: string) => place(words, ''),
     /** The same with a word the keyboard is still composing: the document does not have it yet. */
     compose: (word: string) => place('', word),
+    /** A button or menu of the canvas UI, which calls the editor's API as a host does. */
+    press(change: Partial<Doc>) {
+      doc = { ...doc, ...change };
+      changed({ origin: 'api' });
+    },
+    /** Pans by hand. */
+    pan() {
+      doc = { ...doc, viewport: { ...doc.viewport, x: doc.viewport.x + 10 } };
+      changed({ origin: 'user' });
+    },
     /** Moves a block and moves it back: another document, with the same content. */
     moveAndBack() {
       doc = { ...doc };

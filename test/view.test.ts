@@ -1,6 +1,6 @@
 import type { EditorOptions } from '@devella/core';
 import type { TFile, WorkspaceLeaf } from 'obsidian';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import en from '../locales/en.json';
 import { parseDevellaMarkdown, writeDevellaMarkdown } from '../src/file/format';
 import { DevellaView, type ViewContext } from '../src/view';
@@ -137,6 +137,52 @@ describe('getViewData', () => {
     canvas.type('more');
     await view.save();
     expect(view.getViewData()).toBe(app.texts[A]);
+  });
+});
+
+describe('asking Obsidian for a save', () => {
+  let asked: MockInstance<() => void>;
+  beforeEach(async () => {
+    await settle();
+    asked = vi.spyOn(view, 'requestSave');
+  });
+  const zoomed = { x: 0, y: 0, zoom: 2 };
+
+  it('asks after a change made with a button of the canvas UI', async () => {
+    canvas.press({ title: 'Trip' });
+    expect(asked).toHaveBeenCalledTimes(1);
+    await view.save();
+    expect(parseDevellaMarkdown(app.texts[A] ?? '').title).toBe('Trip');
+  });
+
+  it('asks after an edit with a zoom button pressed right after it', () => {
+    canvas.press({ title: 'Trip', viewport: zoomed });
+    expect(asked).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks after the canvas menu opened a .devella file in the note', async () => {
+    canvas.editor.load(documentWith([], [text('theirs', null, 0, 'theirs')]));
+    await settle();
+    expect(asked).toHaveBeenCalledTimes(1);
+    await view.save();
+    expect(inFile(A)).toEqual(['theirs']);
+  });
+
+  it('does not ask when a note opens or is loaded again', async () => {
+    await view.loadFile(app.file(B));
+    await settle();
+    await app.vault.modify(app.file(B), fileWith('theirs'));
+    await settle();
+    await settle();
+    expect(canvas.words()).toEqual(['theirs']);
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it('asks for a pan by hand, but not for a zoom button', () => {
+    canvas.press({ viewport: zoomed });
+    expect(asked).not.toHaveBeenCalled();
+    canvas.pan();
+    expect(asked).toHaveBeenCalledTimes(1);
   });
 });
 
