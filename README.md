@@ -101,11 +101,14 @@ Requirements: Node 22.18 or later and pnpm (the version is pinned in `package.js
 
 ```bash
 pnpm install
-pnpm build        # main.js next to manifest.json and styles.css
-pnpm test         # Vitest
+pnpm build          # main.js next to manifest.json and styles.css
+pnpm test           # Vitest
 pnpm typecheck
-pnpm lint
+pnpm lint           # Biome
+pnpm lint:obsidian  # the rules of Obsidian's directory review
 ```
+
+`pnpm lint:obsidian` runs [Obsidian's own ESLint rules](https://github.com/obsidianmd/eslint-plugin), which the Community directory reviews every release with. It fails on warnings as well as errors. The rules need an older TypeScript than the plugin, so they are a package of their own in `lint/`, which the command installs when needed. `lint/eslint.config.mjs` says which version of them it uses, and why.
 
 To work on the plugin in a test vault (use a vault you can throw away):
 

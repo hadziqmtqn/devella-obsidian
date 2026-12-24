@@ -21,6 +21,7 @@ src/icons/       the Library's icons: Lucide from Obsidian, packs in the vault, 
 src/file/        the .devella.md format: frontmatter, searchable text, JSON block (no DOM)
 src/i18n.ts      t('key') from locales/en.json
 scripts/         build helpers (inline-fonts.ts)
+lint/            Obsidian's own ESLint rules, with the older TypeScript they need
 test/            Vitest
 ```
 
@@ -39,6 +40,7 @@ test/            Vitest
 ```
 pnpm typecheck
 pnpm lint
+pnpm lint:obsidian
 pnpm test
 pnpm build
 ```
