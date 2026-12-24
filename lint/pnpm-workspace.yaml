@@ -1,0 +1,7 @@
+overrides:
+  # Version 0.4.2 of the rules asks for TypeScript 5.4.5. With a second TypeScript next to it, the
+  # rules miss members of interfaces that are newer than the plugin's `minAppVersion`.
+  typescript: ^5.9.3
+  # Versions without known vulnerabilities: the directory's review looks at dependencies too.
+  "minimatch@>=7": ^11.0.8
+  moment: ^2.31.0

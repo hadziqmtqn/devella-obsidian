@@ -23,9 +23,11 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+          cache-dependency-path: "**/pnpm-lock.yaml"
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm exec biome ci .
+      - run: pnpm lint:obsidian
       - run: pnpm test
       - run: pnpm build
       - name: Check the bundle
