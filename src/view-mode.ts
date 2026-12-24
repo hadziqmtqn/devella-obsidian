@@ -1,15 +1,16 @@
 // Opens Devella notebooks in the Devella view and lets the user switch a tab to Markdown and back.
 //
 // Obsidian picks a view by the last extension only (`md`), so a notebook is recognised by its
-// frontmatter key. Every file a tab opens goes through WorkspaceLeaf.setViewState; when a
-// notebook is about to open as Markdown, the view type is changed to Devella before anything is
-// drawn, so the JSON never flashes up. A tab the user switched to Markdown keeps Markdown for
-// that file until they switch back.
+// frontmatter key. Every file a tab opens goes through WorkspaceLeaf.setViewState, a `.md` file as
+// Markdown whatever the tab shows now, as the Devella view accepts no extension. For a notebook
+// the view type is changed to Devella there, before anything is drawn, so the JSON never flashes
+// up. A tab the user switched to Markdown keeps Markdown for that file until they switch back.
 
 import { type App, MarkdownView, type TFile, type ViewState, WorkspaceLeaf } from 'obsidian';
 import { DEVELLA_MARKDOWN_EXTENSION } from './file/format';
 import { FRONTMATTER_KEY } from './file/frontmatter';
 import { around } from './patch';
+import { DevellaView } from './view';
 import { VIEW_TYPE } from './view-type';
 
 /** Whether `file` is a Devella notebook, by its frontmatter in Obsidian's metadata cache. */
@@ -39,7 +40,11 @@ export class ViewModes {
     return around(WorkspaceLeaf.prototype, 'setViewState', (original) => {
       return function (this: WorkspaceLeaf, state: ViewState, ...rest: unknown[]): Promise<void> {
         const call = original as (this: WorkspaceLeaf, ...args: unknown[]) => Promise<void>;
-        return call.call(this, retype(this, state), ...rest);
+        const next = retype(this, state);
+        // Obsidian takes the canvas out of the page before the view can save, and a word the
+        // keyboard is still composing would go with it.
+        if (next.type !== VIEW_TYPE && this.view instanceof DevellaView) this.view.endTyping();
+        return call.call(this, next, ...rest);
       };
     });
   }

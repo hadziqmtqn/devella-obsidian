@@ -1,9 +1,9 @@
-import { createEmptyDocument, type Document, type Frozen } from '@devella/core';
 import type { TFile, WorkspaceLeaf } from 'obsidian';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../locales/en.json';
 import { parseDevellaMarkdown, writeDevellaMarkdown } from '../src/file/format';
 import { DevellaView, type ViewContext } from '../src/view';
+import { fakeCanvas, wordsOf } from './fake-canvas';
 import { fakeApp, notices } from './fake-obsidian';
 import { documentWith, text } from './file/fixtures';
 
@@ -13,50 +13,6 @@ vi.mock('../src/assets/images', () => ({ vaultImageOptions: () => ({}) }));
 vi.mock('../src/bars', () => ({ keepClearOfBars: () => {} }));
 vi.mock('../src/settings/canvas', () => ({ followSettings() {}, mountTheme: () => undefined }));
 
-/** A canvas without a DOM: what the view asks of it, and what a user does on it. */
-function fakeCanvas() {
-  let doc: Frozen<Document> = createEmptyDocument('');
-  let edit: { before: Frozen<Document>; words: string } | null = null;
-  let changed: (event: { origin: string }) => void = () => {};
-  // As in the editor: a text box left empty goes, and the document is the one from before it.
-  const endTyping = () => {
-    if (edit?.words === '') doc = edit.before;
-    edit = null;
-  };
-  return {
-    editor: {
-      load(next: Document) {
-        endTyping();
-        doc = next;
-      },
-      getDocument: () => doc,
-      getViewport: () => doc.viewport,
-      setViewport() {},
-      getActivity: () => ({ typing: edit && 'box', placing: null, dragging: false }),
-      on(type: string, listener: typeof changed) {
-        if (type === 'change') changed = listener;
-        return () => {};
-      },
-    },
-    endTyping,
-    destroy() {},
-    /** Places a text box and types `words` in it. The box stays open. */
-    type(words: string) {
-      edit = { before: doc, words };
-      const box = text(`box${doc.elements.length}`, null, 0, words);
-      doc = { ...doc, elements: [...doc.elements, box] };
-      changed({ origin: 'user' });
-    },
-    /** Moves a block and moves it back: another document, with the same content. */
-    moveAndBack() {
-      doc = { ...doc };
-      changed({ origin: 'user' });
-    },
-    words: () => wordsOf(doc),
-  };
-}
-
-const wordsOf = (doc: Frozen<Document>) => doc.elements.map((el) => 'text' in el && el.text);
 const fileWith = (words: string) =>
   writeDevellaMarkdown(documentWith([], [text(words, null, 0, words)]));
 /** Lets everything that waits for a file read run. */

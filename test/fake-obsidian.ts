@@ -1,8 +1,8 @@
-// Stands in for the `obsidian` module, which has types only: the app's files and events, and a
-// TextFileView that loads and saves in the same order as Obsidian 1.16.2's, so the Devella view can
-// be tested on its own.
+// Stands in for the `obsidian` module, which has types only: the app's files and events, a
+// TextFileView that loads and saves in the same order as Obsidian 1.16.2's, and a tab that picks
+// and changes views as that one does, so the Devella view can be tested on its own.
 
-import type { TFile } from 'obsidian';
+import type { TFile, ViewState } from 'obsidian';
 
 type Listener = (...args: never[]) => void;
 
@@ -21,10 +21,14 @@ function events() {
 /** An app with these files (path to text). */
 export function fakeApp(texts: Record<string, string>) {
   const files = new Map(
-    Object.keys(texts).map((path) => [path, { path, name: path } as unknown as TFile]),
+    Object.keys(texts).map((path) => {
+      const extension = path.split('.').at(-1);
+      return [path, { path, name: path, extension } as unknown as TFile];
+    }),
   );
   const vault = {
     ...events(),
+    getFileByPath: (path: string) => files.get(path) ?? null,
     read: async (file: TFile) => texts[file.path] ?? '',
     modify: async (file: TFile, text: string) => {
       texts[file.path] = text;
@@ -34,6 +38,11 @@ export function fakeApp(texts: Record<string, string>) {
   return {
     scope: {},
     vault,
+    metadataCache: {
+      getFileCache: ({ path }: TFile) => ({
+        frontmatter: texts[path]?.startsWith('---') ? { 'devella-plugin': 'parsed' } : undefined,
+      }),
+    },
     workspace: events(),
     texts,
     file: (path: string) => files.get(path) as TFile,
@@ -74,6 +83,8 @@ export abstract class TextFileView {
   file: TFile | null = null;
   data: string | null = null;
   scope: unknown = null;
+  /** Whether the view is still in the page. */
+  onPage = true;
   /** The text the file holds, as far as Obsidian knows. */
   #held: string | null = null;
   #saving: Promise<void> | null = null;
@@ -84,9 +95,16 @@ export abstract class TextFileView {
     this.app.vault.on('modify', (file: TFile) => void this.#changed(file));
   }
 
+  abstract getViewType(): string;
   abstract getViewData(): string;
   abstract setViewData(data: string, clear: boolean): void;
   abstract clear(): void;
+
+  canAcceptExtension(_extension: string): boolean {
+    return false;
+  }
+
+  async onOpen(): Promise<void> {}
 
   register(): void {}
   registerEvent(): void {}
@@ -113,6 +131,12 @@ export abstract class TextFileView {
 
   async onClose(): Promise<void> {
     await this.loadFile(null);
+  }
+
+  /** The tab closes or shows another view: this one leaves the page first, and saves after that. */
+  async close(): Promise<void> {
+    this.onPage = false;
+    await this.onClose();
   }
 
   /** `clear`: the file closes. The view is emptied only when there was something to write. */
@@ -154,5 +178,53 @@ export abstract class TextFileView {
     }
     this.data = text;
     this.setViewData(text, false);
+  }
+}
+
+export class MarkdownView extends TextFileView {
+  getViewType(): string {
+    return 'markdown';
+  }
+
+  override canAcceptExtension(extension: string): boolean {
+    return extension === 'md';
+  }
+
+  getViewData(): string {
+    return this.data ?? '';
+  }
+
+  setViewData(): void {}
+  clear(): void {}
+}
+
+/** A tab. `views` makes a view of each type a plugin has registered. */
+export class WorkspaceLeaf {
+  readonly app: ReturnType<typeof fakeApp>;
+  readonly #views: Record<string, (leaf: WorkspaceLeaf) => TextFileView>;
+  view: TextFileView | null = null;
+
+  constructor(
+    app: ReturnType<typeof fakeApp>,
+    views: Record<string, (leaf: WorkspaceLeaf) => TextFileView>,
+  ) {
+    this.app = app;
+    this.#views = views;
+  }
+
+  /** The tab keeps its view for a file that view accepts. Otherwise the extension decides. */
+  async openFile(file: TFile): Promise<void> {
+    const kept = this.view?.canAcceptExtension(file.extension) ? this.view.getViewType() : null;
+    await this.setViewState({ type: kept ?? 'markdown', state: { file: file.path } });
+  }
+
+  async setViewState({ type, state }: ViewState): Promise<void> {
+    if (this.view?.getViewType() !== type) {
+      const next = this.#views[type]?.(this) ?? new MarkdownView(this);
+      await this.view?.close();
+      this.view = next;
+      await next.onOpen();
+    }
+    await this.view?.loadFile(this.app.vault.getFileByPath(String(state?.file)));
   }
 }
