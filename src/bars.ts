@@ -103,7 +103,7 @@ export function keepClearOfBars(
 /** Measures now, and again whenever something around the view changes, until `stop`. */
 function watchBars(view: HTMLElement, editor: InsetEditor) {
   const { doc } = view;
-  const win = view.win as Window & typeof globalThis;
+  const win = view.win as typeof window;
   const bars = new Set<Element>();
   // Its padding is the safe areas (styles.css), so they can be read, and watched like a box.
   const safeAreas = view.createDiv({ cls: 'devella-safe-areas' });

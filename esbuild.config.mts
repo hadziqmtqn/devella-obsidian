@@ -1,9 +1,9 @@
 // Builds the plugin: `main.js` (CommonJS, `obsidian` and Electron left to Obsidian) and
 // `styles.css` at the repo root, next to `manifest.json`, as Obsidian loads them.
 //
-//   node esbuild.config.ts           one production build
-//   node esbuild.config.ts --watch   rebuild on change; with DEVELLA_VAULT set to a vault's folder,
-//                                    also copy the three files into its .obsidian/plugins/devella/
+//   node esbuild.config.mts           one production build
+//   node esbuild.config.mts --watch   rebuild on change; with DEVELLA_VAULT set to a vault's folder,
+//                                     also copy the three files into its .obsidian/plugins/devella/
 
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { builtinModules } from 'node:module';
