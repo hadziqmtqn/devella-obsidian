@@ -39,6 +39,7 @@ export function fakeCanvas(onPage: () => boolean = () => true) {
       },
       getDocument: () => doc,
       getViewport: () => doc.viewport,
+      exportArchive: async () => new Blob(['zip']),
       setViewport() {},
       getActivity: () => ({ typing: edit && 'box', placing: null, dragging: false }),
       on(type: string, listener: typeof changed) {

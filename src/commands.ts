@@ -95,8 +95,8 @@ export function registerCommands(plugin: Plugin, modes: ViewModes, settings: Set
       if (!view?.hasNotebook) return false;
       if (!checking) {
         void view.exportArchive().then(
-          (file) => {
-            if (file) new Notice(t('notice.exported', { path: file.path }));
+          (path) => {
+            if (path) new Notice(t('notice.exported', { path }));
           },
           () => new Notice(t('notice.exportFailed')),
         );

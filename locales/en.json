@@ -11,6 +11,7 @@
   "notice.iconPackFailed": "The icon pack “{name}” couldn't be created.",
   "notice.exported": "Saved {path}.",
   "notice.exportFailed": "The notebook couldn't be saved as a .devella file.",
+  "notice.saveFailed": "{name} couldn't be saved.",
   "notebook.untitled": "Untitled",
   "view.title": "Devella canvas",
   "view.openAsMarkdown": "Open as Markdown",
