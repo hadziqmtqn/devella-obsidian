@@ -16,6 +16,7 @@ import { Notice, Platform, Scope, TextFileView, type TFile, type WorkspaceLeaf }
 import { vaultImageOptions } from './assets/images';
 import { keepClearOfBars } from './bars';
 import { type MountedCanvas, mountCanvas } from './canvas';
+import { exportName } from './file/export-name';
 import { DevellaFileError, parseDevellaMarkdown, writeDevellaMarkdown } from './file/format';
 import { notebookName } from './file/new-path';
 import { saveBeside } from './file/save-beside';
@@ -109,7 +110,9 @@ export class DevellaView extends TextFileView {
       iconPacks: this.#context.icons.packs,
       // Phones have Obsidian's navbar at the bottom too: the zoom bar starts as a tab at the edge.
       ui: { zoom: Platform.isPhone ? 'collapsed' : true },
-      fileSaver: (file) => this.#saveFile(file),
+      fileSaver: (file) => this.#saveFile(file, canvas.editor.getDocument().title),
+      // The editor's own words have the name it proposed; the notice has the one the file got.
+      messages: { 'archive.saved': t('canvas.archiveSaved') },
       ...images,
     });
     this.#canvas = canvas;
@@ -232,17 +235,19 @@ export class DevellaView extends TextFileView {
   }
 
   /**
-   * Saves a file the canvas UI made (Export, Save as .devella file). The editor's own way is a
-   * download, which Obsidian ignores on Android.
+   * Saves a file the canvas UI made (Export, Save as .devella file) of the document called `title`.
+   * The editor's own way is a download, which Obsidian ignores on Android.
    */
-  async #saveFile(file: File): Promise<void> {
+  async #saveFile(file: File, title: string): Promise<void> {
+    const note = this.#note;
+    const name = note ? exportName(file.name, title, notebookName(note.name)) : file.name;
     try {
-      if (!this.#note) throw new Error('There is no note to save the file next to.');
-      const path = await saveBeside(this.app.vault, this.#note, file.name, file);
+      if (!note) throw new Error('There is no note to save the file next to.');
+      const path = await saveBeside(this.app.vault, note, name, file);
       new Notice(t('notice.exported', { path }));
     } catch (error) {
       // The editor says so on the canvas, which nobody sees when the tab is closed or behind another.
-      if (!this.#canvasEl?.isShown()) new Notice(t('notice.saveFailed', { name: file.name }));
+      if (!this.#canvasEl?.isShown()) new Notice(t('notice.saveFailed', { name }));
       throw error;
     }
   }

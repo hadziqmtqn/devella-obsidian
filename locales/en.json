@@ -13,6 +13,7 @@
   "notice.exportFailed": "The notebook couldn't be saved as a .devella file.",
   "notice.saveFailed": "{name} couldn't be saved.",
   "notebook.untitled": "Untitled",
+  "canvas.archiveSaved": "Saved as .devella file",
   "view.title": "Devella canvas",
   "view.openAsMarkdown": "Open as Markdown",
   "view.keptChanges": "This notebook changed outside this tab while it had unsaved changes. The tab kept its changes and saved them.",

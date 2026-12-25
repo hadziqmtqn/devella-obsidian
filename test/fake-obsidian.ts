@@ -59,6 +59,14 @@ export function fakeApp(texts: Record<string, string>) {
     workspace: events(),
     texts,
     file: (path: string) => files.get(path) as TFile,
+    /** As in Obsidian, a renamed file is the same object under another name. */
+    rename(path: string, next: string) {
+      const file = files.get(path) as TFile;
+      files.delete(path);
+      files.set(next, Object.assign(file, { path: next, name: next }));
+      texts[next] = texts[path] ?? '';
+      delete texts[path];
+    },
   };
 }
 

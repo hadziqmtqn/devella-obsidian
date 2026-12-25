@@ -1,4 +1,4 @@
-import type { EditorOptions } from '@devella/core';
+import { createTranslator, type EditorOptions } from '@devella/core';
 import type { TFile, WorkspaceLeaf } from 'obsidian';
 import { beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import en from '../locales/en.json';
@@ -219,42 +219,62 @@ describe('a change from outside', () => {
 });
 
 describe('saving an export', () => {
-  /** What the editor does with a file its Export button or canvas menu made. */
+  /** What the editor does with a file its Export button or canvas menu made. The title is "Notes". */
   const save = (name: string) => mounted.fileSaver?.(new File(['made'], name));
   const failToWrite = () => {
     app.vault.createBinary = () => Promise.reject(new Error('disk full'));
   };
 
   it('puts the file next to the note and says where', async () => {
-    await save('a-page-1.png');
-    expect(app.texts['a-page-1.png']).toBe('made');
-    expect(notices).toEqual(['Saved a-page-1.png.']);
+    await save('notes-page-1.png');
+    expect(app.texts['A-page-1.png']).toBe('made');
+    expect(notices).toEqual(['Saved A-page-1.png.']);
   });
 
   it('says the name the file really got', async () => {
-    await save('a.devella');
-    await save('a.devella');
-    expect(notices).toEqual(['Saved a.devella.', 'Saved a 1.devella.']);
+    await save('notes.devella');
+    await save('notes.devella');
+    expect(notices).toEqual(['Saved A.devella.', 'Saved A 1.devella.']);
+  });
+
+  it("names the file after the note as it is called now, and leaves the note's text alone", async () => {
+    const before = app.texts[A];
+    app.rename(A, 'Trip.devella.md');
+    await save('notes-page-1.png');
+    await save('notes-all-pages.zip');
+    await save('notes.devella');
+    expect(notices).toEqual([
+      'Saved Trip-page-1.png.',
+      'Saved Trip-all-pages.zip.',
+      'Saved Trip.devella.',
+    ]);
+    await view.save();
+    expect(app.texts['Trip.devella.md']).toBe(before);
+  });
+
+  it('has the editor say no name of its own, which would be another one', () => {
+    const say = createTranslator({ messages: mounted.messages ?? {} });
+    expect(say('archive.saved', { name: 'notes.devella' })).toBe('Saved as .devella file');
   });
 
   it('leaves it to the editor to say that a file could not be saved', async () => {
     failToWrite();
-    await expect(save('a.pdf')).rejects.toThrow('disk full');
+    await expect(save('notes-canvas.pdf')).rejects.toThrow('disk full');
     expect(notices).toEqual([]);
   });
 
   it('says so itself when the canvas is out of sight', async () => {
     failToWrite();
     screen.on = false;
-    await expect(save('a.pdf')).rejects.toThrow('disk full');
-    expect(notices).toEqual(["a.pdf couldn't be saved."]);
+    await expect(save('notes-canvas.pdf')).rejects.toThrow('disk full');
+    expect(notices).toEqual(["A-canvas.pdf couldn't be saved."]);
   });
 
   it('still saves an export that ends after its tab was closed', async () => {
     await view.onClose();
-    await save('a.pdf');
-    expect(app.texts['a.pdf']).toBe('made');
-    expect(notices).toEqual(['Saved a.pdf.']);
+    await save('notes-canvas.pdf');
+    expect(app.texts['A-canvas.pdf']).toBe('made');
+    expect(notices).toEqual(['Saved A-canvas.pdf.']);
   });
 });
 
