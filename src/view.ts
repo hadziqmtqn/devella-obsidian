@@ -118,8 +118,10 @@ export class DevellaView extends TextFileView {
     keepClearOfBars(this, this.app.workspace, this.contentEl, editor);
     this.register(
       editor.on('change', (event) => {
-        // `api` is a load: the file already holds it.
-        if (event.origin !== 'api') this.requestSave();
+        // `api` is a load, which the file already holds, but also what the buttons and menus of the
+        // canvas UI do, and one event stands for a burst of changes, with the origin of the last.
+        // So the document decides. Only a zoom button's pan and zoom wait for the next save.
+        if (event.origin !== 'api' || this.#unsaved('viewport')) this.requestSave();
       }),
     );
     this.register(
@@ -245,10 +247,10 @@ export class DevellaView extends TextFileView {
     }
   }
 
-  /** The document on the canvas when the file does not hold it yet. */
-  #unsaved(): Frozen<Document> | null {
+  /** The document on the canvas when the file does not hold it yet, `except` aside. */
+  #unsaved(except?: keyof Document): Frozen<Document> | null {
     const doc = this.#readable ? this.#canvas?.editor.getDocument() : undefined;
-    return doc && !this.#sync.holds(doc) ? doc : null;
+    return doc && !this.#sync.holds(doc, except) ? doc : null;
   }
 
   #incoming(text: string): void {

@@ -54,9 +54,14 @@ export class FileSync<Doc extends object> {
     this.#made = null;
   }
 
-  /** Whether the file holds `doc`. */
-  holds(doc: Doc): boolean {
-    return doc === this.#saved;
+  /** Whether the file holds `doc`; with `except`, whatever `doc` has in that field. */
+  holds(doc: Doc, except?: keyof Doc): boolean {
+    const saved = this.#saved;
+    if (doc === saved) return true;
+    if (!saved || except === undefined) return false;
+    // A change makes new objects of what it touches; the other fields are the same objects.
+    const fields = Object.keys({ ...saved, ...doc }) as (keyof Doc)[];
+    return fields.every((field) => field === except || doc[field] === saved[field]);
   }
 
   /** The view closed its file. */
