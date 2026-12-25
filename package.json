@@ -17,9 +17,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@devella/core": "0.1.5",
-    "@devella/icons-iconify": "0.1.5",
-    "@devella/web": "0.1.5"
+    "@devella/core": "0.1.6",
+    "@devella/icons-iconify": "0.1.6",
+    "@devella/web": "0.1.6"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
