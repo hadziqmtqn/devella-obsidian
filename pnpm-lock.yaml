@@ -186,14 +186,14 @@ importers:
   .:
     dependencies:
       '@devella/core':
-        specifier: 0.1.8
-        version: 0.1.8
+        specifier: 0.1.9
+        version: 0.1.9
       '@devella/icons-iconify':
-        specifier: 0.1.8
-        version: 0.1.8
+        specifier: 0.1.9
+        version: 0.1.9
       '@devella/web':
-        specifier: 0.1.8
-        version: 0.1.8
+        specifier: 0.1.9
+        version: 0.1.9
     devDependencies:
       '@biomejs/biome':
         specifier: ^2.6.11
@@ -291,14 +291,14 @@ packages:
   '@codemirror/view@6.43.13':
     resolution: {integrity: sha512-sihaFrUzAsYBQsL9J2t69y8nfMQGwcYmggAZsk+kjPbjYZMyuf2hU8tUNTZ+P+isb6XRr8JE22TZlJxBoVdH1A==}
 
-  '@devella/core@0.1.8':
-    resolution: {integrity: sha512-FylzFRg645IB4Xu5Q7uSrMmlXMQJhvkaKwz6n1rP5692LZvbo6Xb7+EbA05CGs1u/rloWEhI0FUyDFZ0n3Bzhg==}
+  '@devella/core@0.1.9':
+    resolution: {integrity: sha512-vg+fTuRei+mLS8/zjpMgpyDum5gDfztKtq+DGrZNTlCt4VhsLpQOv6B8epsOVX6i2JKAlFD0mo9UsQLayZDe+w==}
 
-  '@devella/icons-iconify@0.1.8':
-    resolution: {integrity: sha512-/d7uB96BFtaEHsKLkbAw3KMvdPAQn+WXzJ48s4orAdL8LYhDxTWrSDg0oriTszcjd/ZsWhgrTGPqnFDQ7EMxVg==}
+  '@devella/icons-iconify@0.1.9':
+    resolution: {integrity: sha512-IqGCZHrMiSleYMzBDTKmgLoEv9yhJ+K/NeuN1GLOKKCm6XhdILOegANZjlF089LcrbzEi0/tcAH2eI5ONblxaQ==}
 
-  '@devella/web@0.1.8':
-    resolution: {integrity: sha512-3sOCZ4tAJ+MfGhsgAUzez1zUSb2XBbB58CRjuXUZBRMniRBEjxm+cTrgWp8fgeCVtStM8/lizT6iqpEpHGMQ+g==}
+  '@devella/web@0.1.9':
+    resolution: {integrity: sha512-ZsmiHze+5Kx9I0UO3reKn42AkoVwJZkfDuBKGx3Hh8S6cx33475A/EiwrF0VS47gIftoWo/4gusuAHArtfHt6g==}
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -1088,18 +1088,18 @@ snapshots:
       style-mod: 4.1.5
       w3c-keyname: 2.2.8
 
-  '@devella/core@0.1.8':
+  '@devella/core@0.1.9':
     dependencies:
       perfect-freehand: 1.2.3
       rbush: 4.0.1
 
-  '@devella/icons-iconify@0.1.8':
+  '@devella/icons-iconify@0.1.9':
     dependencies:
-      '@devella/core': 0.1.8
+      '@devella/core': 0.1.9
 
-  '@devella/web@0.1.8':
+  '@devella/web@0.1.9':
     dependencies:
-      '@devella/core': 0.1.8
+      '@devella/core': 0.1.9
       dompurify: 3.5.1
 
   '@esbuild/aix-ppc64@0.28.2':
